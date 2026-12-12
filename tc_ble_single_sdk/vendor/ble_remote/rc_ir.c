@@ -62,6 +62,7 @@ typedef struct{
     unsigned int   data_num;
 }pwm_dma_data_t;
 
+ir_send_ctrl_t ir_send_ctrl;
 
 pwm_dma_data_t T_dmaData_buf;
 

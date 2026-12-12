@@ -114,9 +114,6 @@ const u8	tbl_scanRsp [] = {
 		 0x08, 0x09, 'V', 'R', 'e', 'm', 'o', 't', 'e',
 	};
 
-#if(REMOTE_IR_LEARN_ENABLE)
-	extern ir_learn_ctrl_t *g_ir_learn_ctrl;
-#endif
 
 _attribute_data_retention_	int device_in_connection_state;
 
@@ -422,7 +419,7 @@ void blt_pm_proc(void)
 #endif
 
 #if(REMOTE_IR_LEARN_ENABLE)
-    if( get_ir_learn_state() == 1){
+    if( (get_ir_learn_state() == IR_LEARN_WAIT_KEY) || (get_ir_learn_state() == IR_LEARN_BEGIN)){
         bls_pm_setSuspendMask(SUSPEND_DISABLE);
     }
 #endif
@@ -477,7 +474,8 @@ void user_init_normal(void)
 
 	blc_readFlashSize_autoConfigCustomFlashSector();
 
-	/* attention that this function must be called after "blc readFlashSize_autoConfigCustomFlashSector" !!!*/
+	pm_update_status_info(1);
+	/* attention that this function must be called after "blc_readFlashSize_autoConfigCustomFlashSector" and "pm_update_status_info" !!!*/
 	blc_app_loadCustomizedParameters_normal();
 
 
@@ -514,13 +512,13 @@ void user_init_normal(void)
 	//for 512K Flash, flash_sector_mac_address equals to 0x76000
 	//for 1M   Flash, flash_sector_mac_address equals to 0xFF000
 	blc_initMacAddress(flash_sector_mac_address, mac_public, mac_random_static);
-	tlkapi_send_string_data(APP_LOG_EN,"[APP][INI]Public Address", mac_public, 6);
-
 	#if(BLE_DEVICE_ADDRESS_TYPE == BLE_DEVICE_ADDRESS_PUBLIC)
 		app_own_address_type = OWN_ADDRESS_PUBLIC;
+		tlkapi_send_string_data(APP_LOG_EN,"[APP][INI]Public Address", mac_public, 6);
 	#elif(BLE_DEVICE_ADDRESS_TYPE == BLE_DEVICE_ADDRESS_RANDOM_STATIC)
 		app_own_address_type = OWN_ADDRESS_RANDOM;
 		blc_ll_setRandomAddr(mac_random_static);
+		tlkapi_send_string_data(APP_LOG_EN,"[APP][INI]Random Static Address", mac_random_static, 6);
 	#endif
 
 	////// Controller Initialization  //////////
@@ -664,7 +662,9 @@ void user_init_normal(void)
 		blc_app_setDeepsleepRetentionSramSize(); //select DEEPSLEEP_MODE_RET_SRAM_LOW16K or DEEPSLEEP_MODE_RET_SRAM_LOW32K
 		bls_pm_setSuspendMask (SUSPEND_ADV | DEEPSLEEP_RETENTION_ADV | SUSPEND_CONN | DEEPSLEEP_RETENTION_CONN);
 		blc_pm_setDeepsleepRetentionThreshold(50, 30);
-		#if (__PROJECT_8278_BLE_REMOTE__)
+		#if(MCU_CORE_TYPE == MCU_CORE_TC321X)
+			blc_pm_setDeepsleepRetentionEarlyWakeupTiming(380);
+		#elif (__PROJECT_8278_BLE_REMOTE__)
 			blc_pm_setDeepsleepRetentionEarlyWakeupTiming(480);
 		#else
 			blc_pm_setDeepsleepRetentionEarlyWakeupTiming(400);

@@ -32,7 +32,7 @@
 #define FAST_CALIBRATION_ENABLE      0
 #define PRX_CHANNEL                  7
 
-#if(FAST_CALIBRATION_ENABLE && MCU_CORE_TYPE != MCU_CORE_825x)
+#if(FAST_CALIBRATION_ENABLE && (MCU_CORE_TYPE != MCU_CORE_825x) && (MCU_CORE_TYPE != MCU_CORE_TC321X))
 #define FAST_CALIB_VALUE_ADDRESS     0x44000//0x40000+16kbyte
 static volatile unsigned short hpmc[160] = {0};
 void TPLL_Fast_SettleCalib(void);
@@ -141,7 +141,8 @@ _attribute_no_inline_ void user_init_normal(void)
 
 	blc_readFlashSize_autoConfigCustomFlashSector();
 
-	/* attention that this function must be called after "blc_readFlashSize_autoConfigCustomFlashSector" !!!*/
+	pm_update_status_info(1);
+	/* attention that this function must be called after "blc_readFlashSize_autoConfigCustomFlashSector" and "pm_update_status_info" !!!*/
 	blc_app_loadCustomizedParameters_normal();
 
 	/* attention that this function must be called after "blc_app_loadCustomizedParameters_normal" !!!
@@ -193,7 +194,7 @@ _attribute_no_inline_ void user_init_normal(void)
     TPLL_SetRFChannel(7);
     TPLL_TxSettleSet(149);
     TPLL_RxSettleSet(80);
-#if(FAST_CALIBRATION_ENABLE && MCU_CORE_TYPE != MCU_CORE_825x)
+#if(FAST_CALIBRATION_ENABLE && (MCU_CORE_TYPE != MCU_CORE_825x) && (MCU_CORE_TYPE != MCU_CORE_TC321X))
     TPLL_ModeSet(TPLL_MODE_PTX);
     TPLL_Fast_SettleCalib();
     TPLL_SetHpmcCalVal(hpmc[PRX_CHANNEL]);
@@ -318,7 +319,7 @@ _attribute_no_inline_ void main_loop(void)
 	blt_pm_proc();
 }
 
-#if(FAST_CALIBRATION_ENABLE && MCU_CORE_TYPE != MCU_CORE_825x)
+#if(FAST_CALIBRATION_ENABLE && (MCU_CORE_TYPE != MCU_CORE_825x) && (MCU_CORE_TYPE != MCU_CORE_TC321X))
 void TPLL_Fast_SettleCalib(void) {
     unsigned char tmp = 0;
     unsigned char tx_data[2] = {0x11,0x22};

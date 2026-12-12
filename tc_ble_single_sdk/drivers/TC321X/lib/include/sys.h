@@ -35,7 +35,6 @@
 /**
  * @brief instruction delay
  */
-
 #define     _ASM_NOP_			asm("tnop")
 
 #define		CLOCK_DLY_1_CYC    _ASM_NOP_
@@ -51,6 +50,7 @@
 #define		CLOCK_DLY_20_CYC   CLOCK_DLY_10_CYC;CLOCK_DLY_10_CYC
 #define		CLOCK_DLY_40_CYC   CLOCK_DLY_20_CYC;CLOCK_DLY_20_CYC
 #define		CLOCK_DLY_80_CYC   CLOCK_DLY_40_CYC;CLOCK_DLY_40_CYC
+
 
 
 /**********************************************************************************************************************
@@ -123,7 +123,7 @@ void start_reboot(void);
  *          3. When this function called after power on or deep sleep wakeup, it will cost about 6~7ms for perform 32k RC calibration.
  *              If do not want this logic, you can check the usage and precautions of cpu_wakeup_init_calib_32k_rc_cfg().
  */
-void cpu_wakeup_init(POWER_MODE_TypeDef power_mode, cap_typedef_e cap);
+_attribute_ram_code_sec_noinline_ void cpu_wakeup_init(POWER_MODE_TypeDef power_mode, cap_typedef_e cap);
 
 /**
  * @brief     this function servers to manual set crystal.
@@ -141,15 +141,3 @@ _attribute_ram_code_sec_noinline_ void crystal_manual_settle(void);
  * @note      This function will not take effect until it is called before cpu_wakeup_init().
  */
 void cpu_wakeup_init_calib_32k_rc_cfg(char calib_flag);
-
-/**
- * @brief       This function serves to set system power mode.
- * @param[in]   power_mode  - power mode(LDO/LDO_DCDC).
- * @return      none.
- * @note        pd_dcdc_ldo_sw<1:0>, dcdc & bypass ldo status bits:
-                    dcdc_1p25   dcdc_1p8     ldo_1p25    ldo_1p8
-                00:     N           N           Y           Y
-                01:     Y           N           N           Y
- */
-_attribute_ram_code_sec_noinline_ void pm_set_power_mode(POWER_MODE_TypeDef power_mode);
-

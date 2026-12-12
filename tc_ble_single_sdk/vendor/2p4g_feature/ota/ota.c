@@ -46,7 +46,7 @@ typedef struct {
     unsigned char Cnt; //current num of msg
     unsigned char ReadPtr; //ptr of first msg should be read next
 } OTA_MsgQueueTypeDef;
-OTA_MsgQueueTypeDef MsgQueue;
+volatile OTA_MsgQueueTypeDef MsgQueue;
 
 OTA_FrameTypeDef TxFrame;
 OTA_FrameTypeDef RxFrame;
@@ -55,13 +55,15 @@ u32 state_tick = 0;
 
 static int OTA_MsgQueuePush(const unsigned char *Data, const unsigned int Type, OTA_MsgQueueTypeDef *Queue)
 {
+    irq_disable();
     if (Queue->Cnt < MSG_QUEUE_LEN) {
         Queue->Msg[(Queue->ReadPtr + Queue->Cnt) % MSG_QUEUE_LEN].Data = (unsigned char *)Data;
         Queue->Msg[(Queue->ReadPtr + Queue->Cnt) % MSG_QUEUE_LEN].Type = Type;
         Queue->Cnt++;
+        irq_enable();
         return 1;
     }
-
+    irq_enable();
     return 0;
 }
 
@@ -70,11 +72,12 @@ static OTA_MsgTypeDef *OTA_MsgQueuePop(OTA_MsgQueueTypeDef *Queue)
     OTA_MsgTypeDef *ret = NULL;
 
     if (Queue->Cnt > 0) {
+        irq_disable();
         ret = &(Queue->Msg[Queue->ReadPtr]);
         Queue->ReadPtr = (Queue->ReadPtr + 1) % MSG_QUEUE_LEN;
         Queue->Cnt--;
+        irq_enable();
     }
-
     return ret;
 }
 
@@ -95,7 +98,8 @@ void OTA_RxIrq(unsigned char *Data)
         OTA_MsgQueuePush(NULL, OTA_MSG_TYPE_INVALID_DATA, &MsgQueue);
     }
     else {
-        if (Data[0]) {
+        if ((Data[0] > 0) && (Data[0] <= (OTA_FRAME_PAYLOAD_MAX + 1)) &&
+                (Data[1] == OTA_FRAME_TYPE_CMD || Data[1] == OTA_FRAME_TYPE_ACK || Data[1] == OTA_FRAME_TYPE_DATA)) {
             OTA_MsgQueuePush(Data, OTA_MSG_TYPE_DATA, &MsgQueue);
         }
         else {
@@ -286,7 +290,7 @@ void OTA_MasterStart(void)
                         state_tick = clock_time() | 1;
                         Len = OTA_BuildCmdFrame(&TxFrame, OTA_CMD_ID_END_REQ, (unsigned char *)&MasterCtrl.TotalBinSize, sizeof(MasterCtrl.TotalBinSize));
                         MAC_SendData((unsigned char*)&TxFrame, Len);
-//                        tlkapi_printf((stkLog_mask & STK_LOG_OTA_FLOW), "[OTA][FLW] %d\n",__LINE__);
+//                        tlkapi_printf((stkLog_mask & STK_LOG_OTA_FLOW), "[OTA][FLW] end_rsp:totalBinSiza=%d\r\n",MasterCtrl.TotalBinSize);
                     }
                     else {
                         //read OTA_bin from flash and packet it in OTA data frame
@@ -329,15 +333,19 @@ void OTA_MasterStart(void)
                     MasterCtrl.RetryTimes = 0;
                     MasterCtrl.State = OTA_MASTER_STATE_END;
                     state_tick = clock_time() | 1;
+                    Len = OTA_BuildCmdFrame(&TxFrame, OTA_CMD_ID_END_RSP_ACK, 0, 0);
+                    MAC_SendData((unsigned char*)&TxFrame, Len);
+                    WaitMs(5);
                     return;
                 }
             }
             if (MasterCtrl.RetryTimes == OTA_RETRY_MAX) {
                 MasterCtrl.State = OTA_MASTER_STATE_ERROR;
-                tlkapi_printf((stkLog_mask & STK_LOG_OTA_FLOW), "[OTA][FLW] %d\n",__LINE__);
+                tlkapi_printf((stkLog_mask & STK_LOG_OTA_FLOW), "[OTA][FLW] not receive end_rsp %d\n",__LINE__);
                 return;
             }
             MasterCtrl.RetryTimes++;
+            gpio_toggle(GPIO_PD2);
             MAC_SendData((unsigned char*)&TxFrame, Len);
         }
     }
@@ -346,6 +354,7 @@ void OTA_MasterStart(void)
 #if (APP_FLASH_PROTECTION_ENABLE)
       flash_prot_op_cb(FLASH_OP_EVT_STACK_OTA_WRITE_NEW_FW_END, 0, 0);
 #endif
+#if (UI_LED_ENABLE)
             gpio_set_func(GPIO_LED_WHITE, AS_GPIO);
             gpio_set_output_en(GPIO_LED_WHITE, 1);
             gpio_write(GPIO_LED_WHITE, 1);
@@ -356,6 +365,7 @@ void OTA_MasterStart(void)
             WaitMs(60);
             gpio_write(GPIO_LED_WHITE, 0);
             WaitMs(120);
+#endif
 //            start_reboot();
 #if(INTERNAL_TEST)
         master_test_success_cnt++;
@@ -371,6 +381,7 @@ void OTA_MasterStart(void)
 #if (APP_FLASH_PROTECTION_ENABLE)
       flash_prot_op_cb(FLASH_OP_EVT_STACK_OTA_WRITE_NEW_FW_END, 0, 0);
 #endif
+# if (UI_LED_ENABLE)
     	gpio_set_func(GPIO_LED_RED, AS_GPIO);
 		gpio_set_output_en(GPIO_LED_RED, 1);
 		gpio_write(GPIO_LED_RED, 1);
@@ -381,6 +392,7 @@ void OTA_MasterStart(void)
 		WaitMs(60);
 		gpio_write(GPIO_LED_RED, 0);
 		WaitMs(120);
+#endif
 //		start_reboot();
 #if(INTERNAL_TEST)
         master_test_fail_cnt++;
@@ -395,7 +407,8 @@ void OTA_MasterStart(void)
 
 #else /*OTA_MASTER_EN*/
 #define OTA_MASTER_FIRST_RX_DURATION    (5*1000*1000) //in us
-#define OTA_MASTER_RESPONSE_RX_DURATION   (1*1000*1000) //in us
+//#define OTA_MASTER_RESPONSE_RX_DURATION   (1*1000*1000) //in us
+#define OTA_MASTER_RESPONSE_RX_DURATION   (6000) //in us
 
 static OTA_CtrlTypeDef SlaveCtrl = {0};
 
@@ -592,7 +605,7 @@ void OTA_SlaveStart(void)
                     //if receive the next OTA data frame, just respond with an ACK
                     if (BlockNum == SlaveCtrl.BlockNum + 1) {
                         SlaveCtrl.RetryTimes = 0;
-//                        printf("block_num:%d, len:%d, PktCRC:%2x\r\n", BlockNum, Len - 3, SlaveCtrl.PktCRC);
+
                         /*
                          * write received data to flash,
                          * and avoid first block data writing boot flag as head of time.
@@ -612,7 +625,7 @@ void OTA_SlaveStart(void)
 
                         SlaveCtrl.BlockNum = BlockNum;
                         SlaveCtrl.TotalBinSize += (Len - 3);
-
+//                        printf("block_num:%d, len:%d, PktCRC:%2x, total_size=%d\r\n", BlockNum, Len - 3, SlaveCtrl.PktCRC, SlaveCtrl.TotalBinSize);
                         if (SlaveCtrl.MaxBlockNum == BlockNum) {
                         	SlaveCtrl.PktCRC = OTA_CRC16_Cal(SlaveCtrl.PktCRC, &RxFrame.Payload[2], Len - 3 - OTA_APPEND_INFO_LEN);
                             SlaveCtrl.State = OTA_SLAVE_STATE_END_READY;
@@ -678,15 +691,15 @@ void OTA_SlaveStart(void)
                         memcpy(&BinSize, &RxFrame.Payload[1], sizeof(BinSize));
                         if (SlaveCtrl.TotalBinSize != BinSize) {
                             SlaveCtrl.State = OTA_SLAVE_STATE_ERROR;
-                            tlkapi_printf((stkLog_mask & STK_LOG_OTA_FLOW), "[OTA][FLW] %d\n",__LINE__);
+                            tlkapi_printf((stkLog_mask & STK_LOG_OTA_FLOW), "[OTA][FLW] bin size err,expect:%d, real:%d\n",BinSize, SlaveCtrl.TotalBinSize);
                             return;
                         }
-                        SlaveCtrl.State = OTA_SLAVE_STATE_END;
+                        SlaveCtrl.State = OTA_SLAVE_STATE_END_WAIT_RSP_ACK;
                         state_tick = clock_time() | 1;
                         //send the OTA end response to master
                         Len = OTA_BuildCmdFrame(&TxFrame, OTA_CMD_ID_END_RSP, 0, 0);
                         MAC_SendData((unsigned char *)&TxFrame, Len);
-                        WaitMs(5); //wait for transmission finished
+//                        WaitMs(5); //wait for transmission finished
                         return;
                     }
                 }
@@ -699,6 +712,45 @@ void OTA_SlaveStart(void)
             }
             SlaveCtrl.RetryTimes++;
             MAC_RecvData(OTA_MASTER_RESPONSE_RX_DURATION);
+        }
+    }
+    else if (OTA_SLAVE_STATE_END_WAIT_RSP_ACK == SlaveCtrl.State) {
+        if(state_tick && clock_time_exceed(state_tick, OTA_DURATION)){
+            SlaveCtrl.State = OTA_SLAVE_STATE_ERROR;
+            tlkapi_printf((stkLog_mask & STK_LOG_OTA_FLOW), "[OTA][FLW] ota time out%d\n",__LINE__);
+            return;
+        }
+        if (Msg) {
+            Len = (int)Msg->Data[0];
+            RxFrame.Type = Msg->Data[1];
+            memcpy(RxFrame.Payload, Msg->Data+2, Len-1);
+//            tlk_printf("rsp_ack:msg_type=0x%x,data=0x%x,%x,%x,%x",)
+            if (Msg->Type == OTA_MSG_TYPE_DATA) {
+                //if receive the OTA end request
+                if (OTA_FRAME_TYPE_CMD == RxFrame.Type) {
+                    if (OTA_CMD_ID_END_RSP_ACK == RxFrame.Payload[0]) {
+                        SlaveCtrl.RetryTimes = 0;
+                        SlaveCtrl.State = OTA_SLAVE_STATE_END;
+                        state_tick = clock_time() | 1;
+                        //send the OTA end response to master
+//                        Len = OTA_BuildCmdFrame(&TxFrame, OTA_CMD_ID_END_RSP, 0, 0);
+//                        MAC_SendData((unsigned char *)&TxFrame, Len);
+//                        WaitMs(5); //wait for transmission finished
+                        return;
+                    }
+                }
+            }
+            if (SlaveCtrl.RetryTimes == 10) {
+                SlaveCtrl.State = OTA_SLAVE_STATE_END;
+                tlkapi_printf((stkLog_mask & STK_LOG_OTA_FLOW), "[OTA][FLW] not receive end_rsp_ack %d\n",__LINE__);
+                return;
+            }
+            SlaveCtrl.RetryTimes++;
+//            MAC_RecvData(OTA_MASTER_RESPONSE_RX_DURATION);
+//            MAC_RecvData(100*1000);
+            Len = OTA_BuildCmdFrame(&TxFrame, OTA_CMD_ID_END_RSP, 0, 0);
+            MAC_SendData((unsigned char *)&TxFrame, Len);
+
         }
     }
     else if (OTA_SLAVE_STATE_END == SlaveCtrl.State) {
@@ -778,6 +830,7 @@ void OTA_SlaveStart(void)
 #if (APP_FLASH_PROTECTION_ENABLE)
         flash_prot_op_cb(FLASH_OP_EVT_STACK_OTA_WRITE_NEW_FW_END, 0, 0);
 #endif
+#if (UI_LED_ENABLE)
         gpio_set_func(GPIO_LED_WHITE, AS_GPIO);
         gpio_set_output_en(GPIO_LED_WHITE, 1);
         gpio_write(GPIO_LED_WHITE, 1);
@@ -788,6 +841,7 @@ void OTA_SlaveStart(void)
         WaitMs(60);
         gpio_write(GPIO_LED_WHITE, 0);
         WaitMs(120);
+#endif
         //reboot
         irq_disable();
 //        WaitMs(1000);
@@ -807,7 +861,7 @@ void OTA_SlaveStart(void)
 #if (APP_FLASH_PROTECTION_ENABLE)
         flash_prot_op_cb(FLASH_OP_EVT_STACK_OTA_WRITE_NEW_FW_END, 0, 0);
 #endif
-
+#if (UI_LED_ENABLE)
         	gpio_set_func(GPIO_LED_RED, AS_GPIO);
 			gpio_set_output_en(GPIO_LED_RED, 1);
 			gpio_write(GPIO_LED_RED, 1);
@@ -818,6 +872,7 @@ void OTA_SlaveStart(void)
 			WaitMs(60);
 			gpio_write(GPIO_LED_RED, 0);
 			WaitMs(120);
+#endif
 #if(APP_PM_ENABLE)
 			cpu_sleep_wakeup(DEEPSLEEP_MODE, PM_WAKEUP_TIMER, ClockTime() + OTA_REBOOT_WAIT * 16);
 #else

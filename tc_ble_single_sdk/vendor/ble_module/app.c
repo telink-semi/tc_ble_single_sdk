@@ -390,7 +390,8 @@ void user_init_normal(void)
 
 	blc_readFlashSize_autoConfigCustomFlashSector();
 
-	/* attention that this function must be called after "blc readFlashSize_autoConfigCustomFlashSector" !!!*/
+	pm_update_status_info(1);
+	/* attention that this function must be called after "blc_readFlashSize_autoConfigCustomFlashSector" and "pm_update_status_info" !!!*/
 	blc_app_loadCustomizedParameters_normal();
 	/*****************************************************************************************
 	 Note: battery check must do before any flash write/erase operation, cause flash write/erase
@@ -432,13 +433,13 @@ void user_init_normal(void)
 	//for 512K Flash, flash_sector_mac_address equals to 0x76000
 	//for 1M  Flash, flash_sector_mac_address equals to 0xFF000
 	blc_initMacAddress(flash_sector_mac_address, mac_public, mac_random_static);
-	tlkapi_send_string_data(APP_LOG_EN,"[APP][INI]Public Address", mac_public, 6);
-
 	#if(BLE_DEVICE_ADDRESS_TYPE == BLE_DEVICE_ADDRESS_PUBLIC)
 		app_own_address_type = OWN_ADDRESS_PUBLIC;
+		tlkapi_send_string_data(APP_LOG_EN,"[APP][INI]Public Address", mac_public, 6);
 	#elif(BLE_DEVICE_ADDRESS_TYPE == BLE_DEVICE_ADDRESS_RANDOM_STATIC)
 		app_own_address_type = OWN_ADDRESS_RANDOM;
 		blc_ll_setRandomAddr(mac_random_static);
+		tlkapi_send_string_data(APP_LOG_EN,"[APP][INI]Random Static Address", mac_random_static, 6);
 	#endif
 
 	////// Controller Initialization  //////////
@@ -556,7 +557,11 @@ void user_init_normal(void)
     	blc_app_setDeepsleepRetentionSramSize(); //select DEEPSLEEP_MODE_RET_SRAM_LOW16K or DEEPSLEEP_MODE_RET_SRAM_LOW32K
 		bls_pm_setSuspendMask (SUSPEND_ADV | DEEPSLEEP_RETENTION_ADV | SUSPEND_CONN | DEEPSLEEP_RETENTION_CONN);
 		blc_pm_setDeepsleepRetentionThreshold(95, 95);
-		blc_pm_setDeepsleepRetentionEarlyWakeupTiming(250);
+		#if(MCU_CORE_TYPE == MCU_CORE_TC321X)
+			blc_pm_setDeepsleepRetentionEarlyWakeupTiming(380);
+		#else
+			blc_pm_setDeepsleepRetentionEarlyWakeupTiming(250);
+		#endif
 	#else
 		bls_pm_setSuspendMask (SUSPEND_ADV | SUSPEND_CONN);
 	#endif

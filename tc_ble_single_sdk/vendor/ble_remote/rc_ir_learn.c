@@ -29,6 +29,185 @@
 
 #if (REMOTE_IR_LEARN_ENABLE)
 
+#if (REMOTE_IR_LEARN_HW_ENABLE)
+ir_learn_ctrl_t ir_learn_ctrl;
+ir_learn_ctrl_t *g_ir_learn_ctrl = &ir_learn_ctrl;
+
+static void ir_calculate_carrier_avg(void) {
+   unsigned int n = g_ir_learn_ctrl->sample_idx;
+   if (n == 0) {
+      g_ir_learn_ctrl->avg_cycle_sys = 0;
+      g_ir_learn_ctrl->avg_high_sys = 0;
+      return;
+   }
+   unsigned int c_max = 0, c_min = 0xFFFFFFFF, c_sum = 0;
+   unsigned int h_max = 0, h_min = 0xFFFFFFFF, h_sum = 0;
+   for (unsigned int i = 0; i < n; i++) {
+       unsigned int c = g_ir_learn_ctrl->cycle_samples[i];
+       unsigned int h = g_ir_learn_ctrl->high_samples[i];
+       c_sum += c;
+       h_sum += h;
+       if (c > c_max) c_max = c;
+       if (c < c_min) c_min = c;
+       if (h > h_max) h_max = h;
+       if (h < h_min) h_min = h;
+   }
+   if (n >= 3) {
+       g_ir_learn_ctrl->avg_cycle_sys = (c_sum - c_max - c_min) / ((n - 2)*(CLOCK_SYS_CLOCK_HZ/1000000)/16);
+       g_ir_learn_ctrl->avg_high_sys  = (h_sum - h_max - h_min) / ((n - 2)*(CLOCK_SYS_CLOCK_HZ/1000000)/16);
+   } else {
+       g_ir_learn_ctrl->avg_cycle_sys = c_sum / (n*(CLOCK_SYS_CLOCK_HZ/1000000)/16);
+       g_ir_learn_ctrl->avg_high_sys  = h_sum / (n*(CLOCK_SYS_CLOCK_HZ/1000000)/16);
+   }
+}
+
+static void ir_push_section(unsigned int duration_16m, unsigned char is_carrier) {
+   if (g_ir_learn_ctrl->section_cnt >= MAX_SECTION_NUMBER) {
+       g_ir_learn_ctrl->state = IR_LEARN_FAIL_FLASH_FULL;
+       return;
+   }
+
+   if (g_ir_learn_ctrl->avg_cycle_sys == 0) return;
+
+   g_ir_learn_ctrl->pwm_fifo_buf[g_ir_learn_ctrl->section_cnt++] = pwm_config_dma_fifo_waveform(is_carrier, PWM0_PULSE_NORMAL,((duration_16m/(g_ir_learn_ctrl->avg_cycle_sys)) + (is_carrier ? 1:0)));
+}
+
+_attribute_ram_code_
+void ir_learn_irq_handler(void) {
+   if (ir_learn_get_irq_status(IR_LEARN_CYCLE_IRQ)) {
+       ir_learn_clr_irq_status(IR_LEARN_CYCLE_IRQ);
+       unsigned int now = clock_time();
+       if (g_ir_learn_ctrl->state == IR_LEARN_WAIT_KEY) {
+           g_ir_learn_ctrl->state = IR_LEARN_BEGIN;
+           g_ir_learn_ctrl->start_tick = now;
+           g_ir_learn_ctrl->last_carrier_tick = now;
+           g_ir_learn_ctrl->sample_idx = 0;
+           g_ir_learn_ctrl->section_cnt = 0;
+       }
+
+       if (g_ir_learn_ctrl->sample_idx < CARRIER_SAMPLE_COUNT) {
+           g_ir_learn_ctrl->cycle_samples[g_ir_learn_ctrl->sample_idx] = ir_learn_get_cycle(); // get carrier cycle
+           g_ir_learn_ctrl->high_samples[g_ir_learn_ctrl->sample_idx]  = ir_learn_get_high();  // get carrier duty
+           g_ir_learn_ctrl->sample_idx++;
+       }
+
+       u32 interval = now - g_ir_learn_ctrl->last_carrier_tick;
+       if (interval > IR_LEARN_INTERVAL_THRESHOLD && interval < IR_LEARN_END_THRESHOLD) {
+           if (g_ir_learn_ctrl->section_cnt + 2 <= MAX_SECTION_NUMBER) {
+               g_ir_learn_ctrl->raw_tick_buf[g_ir_learn_ctrl->section_cnt++] = (g_ir_learn_ctrl->last_carrier_tick - g_ir_learn_ctrl->start_tick);
+               g_ir_learn_ctrl->raw_tick_buf[g_ir_learn_ctrl->section_cnt++] = (now - g_ir_learn_ctrl->last_carrier_tick);
+           }
+           g_ir_learn_ctrl->start_tick = now;
+       }
+
+       g_ir_learn_ctrl->last_carrier_tick = now;
+   }
+}
+
+void ir_learn_init(void) {
+    memset(g_ir_learn_ctrl, 0, sizeof(ir_learn_ctrl_t));
+    ir_learn_rx_t ir_learn_rx = {
+        .cnt_mode      = IL_EN_HIGH_STATUS_START_CNT,
+        .rx_mode       = ANALOG_RX_MODE,
+        .timeout_cnt   = TICK_VALUE_4194303,
+    };
+    if (g_chip_version == CHIP_VERSION_A0) {
+        ir_learn_rx.cnt_mode = FALLING_EDGE_START_CNT;
+    }
+    ir_learn_rx_init(&ir_learn_rx);
+}
+
+void ir_learn_start(void) {
+   memset(g_ir_learn_ctrl, 0, sizeof(ir_learn_ctrl_t));
+   irq_set_mask(FLD_IRQ_IR_LEARN_EN);
+   ir_learn_set_irq_mask(IR_LEARN_CYCLE_IRQ);
+   ir_learn_ana_rx_en();
+   ir_learn_en();
+   g_ir_learn_ctrl->state = IR_LEARN_WAIT_KEY;
+   g_ir_learn_ctrl->start_tick = clock_time();
+}
+
+void ir_learn_stop(void) {
+    irq_disable_type(FLD_IRQ_IR_LEARN_EN);
+    ir_learn_clr_irq_mask(IR_LEARN_CYCLE_IRQ);
+    ir_learn_ana_rx_dis();
+    ir_learn_dis();
+}
+
+unsigned char get_ir_learn_state(void) {
+    return (g_ir_learn_ctrl->state);
+}
+
+void ir_learn_detect(void) {
+    if(g_ir_learn_ctrl->state == IR_LEARN_BEGIN && clock_time_exceed(g_ir_learn_ctrl->last_carrier_tick,40*1000)){
+        if (g_ir_learn_ctrl->section_cnt + 1< MAX_SECTION_NUMBER) {
+            g_ir_learn_ctrl->raw_tick_buf[g_ir_learn_ctrl->section_cnt++] = (g_ir_learn_ctrl->last_carrier_tick - g_ir_learn_ctrl->start_tick);
+        }
+        ir_learn_stop();
+        if (g_ir_learn_ctrl->section_cnt < 15) {
+            g_ir_learn_ctrl->state = IR_LEARN_FAIL_WAVE_NUM_TOO_FEW;
+        } else {
+            ir_calculate_carrier_avg();
+            unsigned int raw_n = g_ir_learn_ctrl->section_cnt;
+            g_ir_learn_ctrl->section_cnt = 0;
+            for (unsigned int i = 0; i < raw_n; i++) {
+                unsigned char is_carrier = ((i & 1) == 0);
+                ir_push_section(g_ir_learn_ctrl->raw_tick_buf[i], is_carrier);
+            }
+            g_ir_learn_ctrl->state = IR_LEARN_SUCCESS;
+        }
+    }
+   if (g_ir_learn_ctrl->state == IR_LEARN_WAIT_KEY && clock_time_exceed(g_ir_learn_ctrl->start_tick, 10 * 1000 * 1000)) {
+       ir_learn_stop();
+       g_ir_learn_ctrl->state = IR_LEARN_FAIL_WAIT_OVER_TIME;
+   }
+}
+
+void ir_learn_copy_result(ir_learn_send_t* send_buffer) {
+   send_buffer->ir_learn_carrier_cycle = g_ir_learn_ctrl->avg_cycle_sys;
+   send_buffer->ir_learn_wave_num = g_ir_learn_ctrl->section_cnt;
+   memcpy(send_buffer->ir_lenrn_send_buf, g_ir_learn_ctrl->pwm_fifo_buf, g_ir_learn_ctrl->section_cnt * sizeof(unsigned short));
+}
+
+void ir_learn_send_init(void) {
+
+   ir_hw_initialed = 0;	// avoid ir send setting conflict with ir learn
+
+   pwm_set_clk(CLOCK_SYS_CLOCK_HZ, SYSTEM_TIMER_TICK_1S);
+   pwm_set_mode(PWM0_ID, PWM_IR_DMA_FIFO_MODE);
+   pwm_set_phase(PWM0_ID, 0);
+
+   ir_learn_tx_t ir_learn_tx = {.tx_mode = ANALOG_TX_MODE};
+   ir_learn_tx_init(&ir_learn_tx);
+
+   reg_irq_mask |= FLD_IRQ_SW_PWM_EN;
+   reg_pwm_irq_sta = FLD_IRQ_PWM0_IR_DMA_FIFO_DONE;
+   ir_send_ctrl.last_cmd = 0xff;
+}
+
+void ir_learn_send(ir_learn_send_t* send_buffer) {
+   if (ir_sending_check()) return;
+
+   static ir_send_dma_data_t ir_send_dma_data;
+   ir_send_dma_data.data_num = 0;
+   pwm_set_cycle_and_duty(PWM0_ID, send_buffer->ir_learn_carrier_cycle, g_ir_learn_ctrl->avg_high_sys );
+
+   for (int i = 0; i < send_buffer->ir_learn_wave_num; i++) {
+       ir_send_dma_data.data[ir_send_dma_data.data_num++] = send_buffer->ir_lenrn_send_buf[i];
+   }
+
+   ir_send_dma_data.dma_len = ir_send_dma_data.data_num * 2;
+   pwm_set_dma_address((void*)&ir_send_dma_data);
+
+   ir_send_ctrl.repeat_enable = 0;
+   reg_pwm_irq_sta = FLD_IRQ_PWM0_IR_DMA_FIFO_DONE;
+   reg_pwm_irq_mask |= FLD_IRQ_PWM0_IR_DMA_FIFO_DONE;
+   ir_send_ctrl.is_sending = IR_SENDING_DATA;
+
+   pwm_start_dma_ir_sending();
+}
+
+#else // !REMOTE_IR_LEARN_HW_ENABLE
 
 ir_learn_ctrl_t	ir_learn_ctrl;
 ir_learn_ctrl_t *g_ir_learn_ctrl = &ir_learn_ctrl;
@@ -42,43 +221,28 @@ extern ir_send_ctrl_t ir_send_ctrl;
 ************************************************************************/
 void ir_learn_init(void)
 {
-	#if(MCU_CORE_TYPE!=MCU_CORE_TC321X)
-		memset((void*)g_ir_learn_ctrl, 0, sizeof(ir_learn_ctrl_t));  //ir_learn_ctrl_t is same as YF
+	memset(g_ir_learn_ctrl, 0, sizeof(ir_learn_ctrl_t));
 
-		// To output ircontrol and irout low, then ir receive can work.
-		gpio_set_func(GPIO_IR_OUT, AS_GPIO);
-		gpio_set_input_en(GPIO_IR_OUT, 0);
-		gpio_set_output_en(GPIO_IR_OUT, 1);
-		gpio_set_data_strength(GPIO_IR_OUT, 1);
-		gpio_write(GPIO_IR_OUT, 0);
+	gpio_set_func(GPIO_IR_OUT, AS_GPIO);
+	gpio_set_input_en(GPIO_IR_OUT, 0);
+	gpio_set_output_en(GPIO_IR_OUT, 1);
+	gpio_set_data_strength(GPIO_IR_OUT, 1);
+	gpio_write(GPIO_IR_OUT, 0);
 
-		gpio_set_func(GPIO_IR_CONTROL, AS_GPIO);
-		gpio_set_input_en(GPIO_IR_CONTROL, 0);
-		gpio_set_output_en(GPIO_IR_CONTROL, 1);
-		gpio_set_data_strength(GPIO_IR_CONTROL, 1);//ʹܽGPIOΪʱЧ
-		gpio_write(GPIO_IR_CONTROL, 0);//IRcontrol low ,enable IR learn func.
+	gpio_set_func(GPIO_IR_CONTROL, AS_GPIO);
+	gpio_set_input_en(GPIO_IR_CONTROL, 0);
+	gpio_set_output_en(GPIO_IR_CONTROL, 1);
+	gpio_set_data_strength(GPIO_IR_CONTROL, 1);
+	gpio_write(GPIO_IR_CONTROL, 0);
 
-		gpio_set_func(GPIO_IR_LEARN_IN, AS_GPIO);
-		gpio_set_input_en(GPIO_IR_LEARN_IN, 1);
-		gpio_set_output_en(GPIO_IR_LEARN_IN, 0);
-		gpio_setup_up_down_resistor(GPIO_IR_LEARN_IN, PM_PIN_PULLUP_10K);  //open pull up resistor
-		gpio_set_interrupt_pol(GPIO_IR_LEARN_IN, pol_falling);    //falling edge
+	gpio_set_func(GPIO_IR_LEARN_IN, AS_GPIO);
+	gpio_set_input_en(GPIO_IR_LEARN_IN, 1);
+	gpio_set_output_en(GPIO_IR_LEARN_IN, 0);
+	gpio_setup_up_down_resistor(GPIO_IR_LEARN_IN, PM_PIN_PULLUP_10K);
+	gpio_set_interrupt_pol(GPIO_IR_LEARN_IN, pol_falling);
 
-		reg_irq_src = FLD_IRQ_GPIO_EN; //clean irq status
-		reg_irq_mask |= FLD_IRQ_GPIO_EN;
-	#else
-		ir_learn_rx_t ir_learn_rx = {
-			.cnt_mode      = RISING_EDGE_START_CNT,
-			.rx_mode       = ANALOG_RX_MODE,
-			.timeout_cnt   = TICK_VALUE_1048575,
-		};
-		if (g_chip_version == CHIP_VERSION_A0) {
-			ir_learn_rx.cnt_mode = FALLING_EDGE_START_CNT;
-		}
-		ir_learn_rx_init(&ir_learn_rx);
-		ir_learn_ana_rx_dis();
-		memset(g_ir_learn_ctrl, 0, sizeof(g_ir_learn_ctrl));
-	#endif
+	reg_irq_src = FLD_IRQ_GPIO_EN;
+	reg_irq_mask |= FLD_IRQ_GPIO_EN;
 }
 
 
@@ -199,29 +363,12 @@ void ir_learn_irq_handler(void)
     {
         return;
     }
-	#if(MCU_CORE_TYPE!=MCU_CORE_TC321X)
-		u32 src = reg_irq_src;
-		if ((src & IR_LEARN_INTERRUPT_MASK))
-		{
-			reg_irq_src = IR_LEARN_INTERRUPT_MASK;
-			ir_record(clock_time());  // IR Learning
-		}
-	#else
-		if( ir_learn_get_irq_status(IR_LEARN_CYCLE_IRQ))
-		{
-			ir_learn_clr_irq_status(IR_LEARN_CYCLE_IRQ);
-			ir_learn_clr_irq_status(IR_LEARN_HIGH_IRQ);
-			ir_record(clock_time());  // IR Learning
-		}
-		if( ir_learn_get_irq_status(IR_LEARN_TIMEOUT_IRQ))
-		{
-			/**
-			 * When a timeout interrupt occurs, there is still the last piece of data in the high register.
-			 * Therefore, in the timeout interrupt, we check the high interrupt to retrieve the last value from the high register.
-			 */
-			ir_learn_clr_irq_status(IR_LEARN_TIMEOUT_IRQ);
-		}
-	#endif
+	u32 src = reg_irq_src;
+	if ((src & IR_LEARN_INTERRUPT_MASK))
+	{
+		reg_irq_src = IR_LEARN_INTERRUPT_MASK;
+		ir_record(clock_time());
+	}
 }
 
 /***********************************************************************
@@ -232,22 +379,13 @@ void ir_learn_send_init(void)
 {
 	//only pwm0 support fifo mode
 	pwm_set_clk(CLOCK_SYS_CLOCK_HZ,16000000);
-	#if(MCU_CORE_TYPE!=MCU_CORE_TC321X)
-        pwm_n_revert(PWM0_ID);	//if use PWMx_N, user must set "pwm_n_revert" before gpio_set_func(pwmx_N).
-        gpio_set_func(GPIO_IR_OUT, AS_PWM0_N);
-	#endif
+    pwm_n_revert(PWM0_ID);
+    gpio_set_func(GPIO_IR_OUT, AS_PWM0_N);
 	pwm_set_mode(PWM0_ID, PWM_IR_DMA_FIFO_MODE);
 	pwm_set_phase(PWM0_ID, 0);   //no phase at pwm beginning
 
 	pwm_set_dma_address(&ir_send_dma_data);
-	#if(MCU_CORE_TYPE==MCU_CORE_TC321X)
-    ir_learn_tx_t ir_learn_tx = {
-        .tx_mode = ANALOG_TX_MODE,
-    };
-    ir_learn_tx_init(&ir_learn_tx);
-	#endif
-	//add fifo stop irq, when all waveform send over, this irq will triggers
-	//enable system irq PWM
+
 	reg_irq_mask |= FLD_IRQ_SW_PWM_EN;
 
 	//enable pwm0 fifo stop irq
@@ -263,15 +401,8 @@ void ir_learn_send_init(void)
 void ir_learn_start(void)
 {
 	memset(&ir_learn_ctrl,0,sizeof(ir_learn_ctrl));
-	#if(MCU_CORE_TYPE!=MCU_CORE_TC321X)
-        reg_irq_src = IR_LEARN_INTERRUPT_MASK;
-        gpio_en_interrupt(GPIO_IR_LEARN_IN, 1);
-	#else
-        irq_set_mask(FLD_IRQ_IR_LEARN_EN);
-        ir_learn_set_irq_mask(IR_LEARN_CYCLE_IRQ|IR_LEARN_TIMEOUT_IRQ);
-        ir_learn_ana_rx_en();
-        ir_learn_en();
-	#endif
+    reg_irq_src = IR_LEARN_INTERRUPT_MASK;
+    gpio_en_interrupt(GPIO_IR_LEARN_IN, 1);
 	g_ir_learn_ctrl -> ir_learn_state = IR_LEARN_WAIT_KEY;
 	g_ir_learn_ctrl -> ir_learn_tick = clock_time();
 }
@@ -282,15 +413,8 @@ void ir_learn_start(void)
 ***********************************************************************/
 void ir_learn_stop(void)
 {
-	#if(MCU_CORE_TYPE!=MCU_CORE_TC321X)
     reg_irq_src = IR_LEARN_INTERRUPT_MASK;
 	gpio_en_interrupt(GPIO_IR_LEARN_IN, 0);
-	#else
-    irq_disable_type(FLD_IRQ_IR_LEARN_EN);
-    ir_learn_clr_irq_mask(IR_LEARN_CYCLE_IRQ|IR_LEARN_TIMEOUT_IRQ);
-    ir_learn_ana_rx_dis();
-    ir_learn_dis();
-	#endif
 }
 
 /***********************************************************************
@@ -303,14 +427,7 @@ void ir_learn_stop(void)
 ***********************************************************************/
 unsigned char get_ir_learn_state(void)
 {
-    if(g_ir_learn_ctrl -> ir_learn_state == IR_LEARN_SUCCESS)
-        return 0;
-    else if(g_ir_learn_ctrl -> ir_learn_state == IR_LEARN_DISABLE)
-        return 2;
-    else if(g_ir_learn_ctrl -> ir_learn_state < IR_LEARN_SUCCESS)
-        return 1;
-    else
-        return (g_ir_learn_ctrl -> ir_learn_state);
+    return (g_ir_learn_ctrl -> ir_learn_state);
 }
 
 /***********************************************************************
@@ -399,4 +516,6 @@ void ir_learn_send(ir_learn_send_t* send_buffer)
 
 }
 
-#endif
+#endif // REMOTE_IR_LEARN_HW_ENABLE
+
+#endif // REMOTE_IR_LEARN_ENABLE

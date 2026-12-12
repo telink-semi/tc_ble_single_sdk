@@ -70,6 +70,10 @@
 	#include "feature_COC_slave/app_config.h"
 #elif (FEATURE_TEST_MODE == TEST_USB_CDC)
 	#include "feature_usb_cdc/app_config.h"
+#elif (FEATURE_TEST_MODE == TEST_THROUGHPUT_SLAVE)
+	#include "feature_throughput_slave/app_config.h"
+#elif (FEATURE_TEST_MODE == TEST_THROUGHPUT_MASTER)
+	#include "feature_throughput_master/app_config.h"
 #endif
 
 

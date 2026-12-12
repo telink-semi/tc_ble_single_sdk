@@ -95,6 +95,14 @@ _attribute_ram_code_ int main (void)    //must run in ramcode
 	debug_config();
 #endif
 
+//	gpio_set_func(GPIO_PD2 | GPIO_PD7 | GPIO_PD5,AS_GPIO);
+//	gpio_set_output_en(GPIO_PD2 | GPIO_PD7 | GPIO_PD5, 1);        //enable output
+//	gpio_set_input_en(GPIO_PD2 | GPIO_PD7 | GPIO_PD5 ,0);
+//
+//	gpio_set_func(GPIO_PB1 | GPIO_PB3| GPIO_PB4| GPIO_PB6| GPIO_PB7,AS_GPIO);
+//    gpio_set_output_en(GPIO_PB1 | GPIO_PB3| GPIO_PB4| GPIO_PB6| GPIO_PB7, 1);        //enable output
+//    gpio_set_input_en(GPIO_PB1 | GPIO_PB3| GPIO_PB4| GPIO_PB6| GPIO_PB7 ,0);
+
     irq_enable();
 	while (1) {
 		main_loop();
@@ -214,11 +222,11 @@ void debug_config(void)
     gpio_set_func(GPIO_PA0, DBG0_IO);  //TX EN
     gpio_set_func(GPIO_PA4, DBG0_IO);  //TX ON
     gpio_set_func(GPIO_PA5, DBG0_IO);  //RX EB
-    gpio_set_func(GPIO_PA6, DBG0_IO);  //RX DATE
+//    gpio_set_func(GPIO_PA6, DBG0_IO);  //RX DATE
     gpio_set_func(GPIO_PA7, DBG0_IO);  //RX ACCESS DET
-    gpio_set_func(GPIO_PB0, DBG0_IO);  //RX DATA CLK
-    gpio_set_func(GPIO_PB2, DBG0_IO);  //TX DATA
-    gpio_set_func(GPIO_PB4, DBG0_IO);  //CLK DIG
+//    gpio_set_func(GPIO_PB0, DBG0_IO);  //RX DATA CLK
+//    gpio_set_func(GPIO_PB2, DBG0_IO);  //TX DATA
+//    gpio_set_func(GPIO_PB4, DBG0_IO);  //CLK DIG
 
     write_reg8(0x574, read_reg8(0x574)|BIT(3)|BIT(4)|BIT(5));
 

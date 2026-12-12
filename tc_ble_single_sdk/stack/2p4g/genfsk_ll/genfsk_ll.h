@@ -103,6 +103,19 @@ typedef enum {
     GEN_FSK_PACKET_FORMAT_VARIABLE_PAYLOAD = 0x02 //preamble + sync word + header + payload + crc, payload is of variable-length
 } gen_fsk_packet_format_t;
 
+
+typedef enum{
+    TPLL_RX_SETTLE_TIME_77US         = 0, /**<  disable rx_ldo_trim calibration,reduce 8.5us of rx settle time. Do a normal calibration at the beginning.*/
+    TPLL_RX_SETTLE_TIME_44US         = 1, /**<  disable rx_ldo_trim and rx_dcoc calibration,reduce 48.5us of rx settle time.Receive for a period of time and then do a normal calibration. */
+}GEN_FS_RxSettleTimeTypeDef;
+
+typedef enum{
+
+    TPLL_TX_SETTLE_TIME_101US       = 0, /**<  disable tx_ldo_trim function,reduce 8.5us of tx settle time. Do a normal calibration at the beginning.*/
+    TPLL_TX_SETTLE_TIME_53US        = 1, /**<  disable tx_ldo_trim function and tx_hpmc,reduce 61.5us of tx settle time.After frequency hopping, a normal calibration must be done.*/
+}GEN_FS_TxSettleTimeTypeDef;
+
+
 //extern void gen_fsk_RadioConfigRxFreDev(rx_freq_dev_t mi);
 
 //extern void gen_fsk_RadioConfigTxFreDev(tx_freq_dev_t mi);
@@ -456,4 +469,55 @@ void gen_fsk_tx_set_mi(GEN_MIVauleTypeDef mi_value);
  * @return      none.
  */
 void gen_fsk_rx_set_mi(GEN_MIVauleTypeDef mi_value);
+
+/**
+ *  @brief      this function serve to enable the fast tx timing sequence adjusted.
+ *  @param[in]  none.
+ *  @return     none.
+*/
+void gen_fsk_tx_fast_settle_enable(void);
+
+/**
+ *  @brief      this function serve to disable the fast tx timing sequence adjusted.
+ *  @param[in]  none.
+ *  @return     none.
+*/
+void gen_fsk_tx_fast_settle_disable(void);
+
+/**
+ *  @brief      this function serve to enable the fast rx timing sequence adjusted.
+ *  @param[in]  none.
+ *  @return     none.
+*/
+void gen_fsk_rx_fast_settle_enable(void);
+
+/**
+ *  @brief      this function serve to disable the fast rx timing sequence adjusted.
+ *  @param[in]  none.
+ *  @return     none.
+*/
+void gen_fsk_rx_fast_settle_disable(void);
+
+
+
+/**
+ *  @brief      this function serve to adjust fast rx settle timing sequence.
+ *  @param[in]  rx_settle_us    After adjusting the timing sequence, the time required for rx to settle.
+ *  @return     none
+ *  @note       RX_SETTLE_TIME_77US :Do a normal calibration at the beginning.
+ *              RX_SETTLE_TIME_44US :Receive for a period of time and then do a normal calibration.
+*/
+void gen_fsk_rx_fast_settle_init(GEN_FS_RxSettleTimeTypeDef rx_settle_us);
+
+/**
+ *  @brief      this function serve to adjust fast tx settle timing sequence.
+ *  @param[in]  tx_settle_us    After adjusting the timing sequence, the time required for tx to settle.
+ *  @return     none
+ *  @note       TX_SETTLE_TIME_101US : After frequency hopping, a normal calibration must be done.
+ *              TX_SETTLE_TIME_53US  : Do a normal calibration at the beginning.
+*/
+void gen_fsk_tx_fast_settle_init(GEN_FS_TxSettleTimeTypeDef tx_settle_us);
+
+
+
 #endif /* _GEN_FSK_LL_H_ */

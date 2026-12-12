@@ -51,11 +51,14 @@
  *   If user want use more specific flash protection area, they should add by themselves.
  */
 typedef enum{
+	FLASH_LOCK_FW_LOW_32K 		= 1,	//000000h-007FFFh
+	FLASH_LOCK_FW_LOW_64K,				//000000h-00FFFFh
+	FLASH_LOCK_FW_LOW_128K,				//000000h-01DFFFh
 	/* lock low 256K for firmware, do not consider system data and user data.
 	 * Flash size is at least 512K in this SDK, system data is stored above 256K. User data must stored above 256K too.
 	 * If using Telink OTA, low 256K area is used for both raw firmware and new firmware storage.
 	 * If user data stored below 256K, please do not use reference code, but design and implement by themselves. */
-	FLASH_LOCK_FW_LOW_256K		=	1,		//000000h-03FFFFh
+	FLASH_LOCK_FW_LOW_256K,		//000000h-03FFFFh
 
 	/* lock low 512K for firmware, do not consider system data and user data.
 	 * 1. For 512K capacity flash
@@ -67,7 +70,7 @@ typedef enum{
 	 *      If using Telink OTA, low 512K area is used for both raw firmware and new firmware storage.
 	 *      If user data stored below 512K, please do not use reference code, but design and implement by themselves. */
 
-	FLASH_LOCK_FW_LOW_512K		=	2,		//000000h-07FFFFh
+	FLASH_LOCK_FW_LOW_512K,		//000000h-07FFFFh
 
 
 	/* lock low 1M for firmware, do not consider system data and user data.
@@ -78,7 +81,7 @@ typedef enum{
 	 * If user data stored below 960K, please do not use reference code, but design and implement by themselves.
 	 *
 	 * */
-	FLASH_LOCK_FW_LOW_1M		=   3,
+	FLASH_LOCK_FW_LOW_1M,
 
 
 	/* lock low 2M for firmware, do not consider system data and user data.
@@ -89,7 +92,7 @@ typedef enum{
 	 * If user data stored below 1984K, please do not use reference code, but design and implement by themselves.
 	 *
 	 * */
-	FLASH_LOCK_FW_LOW_2M		=   4,
+	FLASH_LOCK_FW_LOW_2M,
 
 	/* attention special case:
 	 * for some 1M capacity flash, do not support lock low 256/448/512K command, choose locking low 768K area.

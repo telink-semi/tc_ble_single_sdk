@@ -31,8 +31,6 @@
 
 #include "genfsk_ll/genfsk_ll.h"
 
-volatile unsigned char led_status = 0;
-
 #if (TEST_2P4G_MODE==GEN_FSK_SRX)
 #define RX_BUF_LEN              64
 #define RX_BUF_NUM              4

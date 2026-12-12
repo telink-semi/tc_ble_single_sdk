@@ -141,7 +141,8 @@ _attribute_no_inline_ void user_init_normal(void)
 
 	blc_readFlashSize_autoConfigCustomFlashSector();
 
-	/* attention that this function must be called after "blc readFlashSize_autoConfigCustomFlashSector" !!!*/
+	pm_update_status_info(1);
+	/* attention that this function must be called after "blc_readFlashSize_autoConfigCustomFlashSector" and "pm_update_status_info" !!!*/
 	blc_app_loadCustomizedParameters_normal();
 
 
@@ -324,7 +325,11 @@ _attribute_no_inline_ void user_init_normal(void)
     	blc_app_setDeepsleepRetentionSramSize(); //select DEEPSLEEP_MODE_RET_SRAM_LOW16K or DEEPSLEEP_MODE_RET_SRAM_LOW32K
 		bls_pm_setSuspendMask (SUSPEND_ADV | DEEPSLEEP_RETENTION_ADV | SUSPEND_CONN | DEEPSLEEP_RETENTION_CONN);
 		blc_pm_setDeepsleepRetentionThreshold(50, 50);
-		blc_pm_setDeepsleepRetentionEarlyWakeupTiming(200);
+		#if(MCU_CORE_TYPE == MCU_CORE_TC321X)
+			blc_pm_setDeepsleepRetentionEarlyWakeupTiming(380);
+		#else
+			blc_pm_setDeepsleepRetentionEarlyWakeupTiming(200);
+		#endif
 	#else
 		bls_pm_setSuspendMask (SUSPEND_ADV | SUSPEND_CONN);
 	#endif

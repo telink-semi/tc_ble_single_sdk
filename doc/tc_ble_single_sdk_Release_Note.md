@@ -1,3 +1,293 @@
+# V3.4.3.1 (PR)
+
+### Version
+* SDK version: tc_ble_single_sdk V3.4.3.1
+* Chip Version
+  - B85: TLSR825X
+  - B87: TLSR827X
+  - TC321X (A0/A1/B0)
+* Hardware Version
+  - B85: C1T139A30_V1_2, C1T139A5_V1_4, C1T139A3_V2_0
+  - B87: C1T197A30_V1_1, C1T197A5_V1_1, C1T201A3_V1_0
+  - TC321X: C1T357A20_V1_1, C1T362A5_V1_0, C1T357A20_V2_1
+* Platform Version
+  - tc_platform_sdk V3.6.0(c9444ef7)
+* Toolchain Version
+  - TC32 ELF GCC4.3
+* IDE
+  - [Telink IoT Studio](https://www.telink-semi.com/development-tools)
+  - [Telink VS Code Extension](https://marketplace.visualstudio.com/items?itemName=Telink.tlk)
+
+### Note
+- (B85/B87/TC321X): The reference designs now call pm_update_status_info during initialization to update and record the wakeup/reset source of the device. Note that because this feature reuses analog register bits that may already be used by other functions, B85 and B87 do not support distinguishing a software reboot from a hardware reboot by default; the pm_set_soft_reboot_status_en interface must be called to enable this feature.
+
+### Features
+- **Application**
+  - (B85/B87/TC321X): Added support for new flash and implemented protection mechanisms for them.
+  - (B85/B87/TC321X): Added support for the Central role to establish L2CAP CoC connections.
+  - (TC321X): Supported IR learning via the hardware module.
+  - (TC321X): Added throughput test demos (TEST_THROUGHPUT_MASTER / TEST_THROUGHPUT_SLAVE) and the blc_ll_throughput_init API.
+  - (TC321X): Updated the default early wakeup time for deep retention mode.
+  - (B87/TC321X): Changed the power mode from LDO_MODE to DCDC_LDO_MODE to reduce power consumption.
+  - (TC321X): Add genfsk example to the ble_slave_2_4_g_switch demo to establish communication with the 2p4g_tpll demo.
+
+### Bug Fixes
+- **PM**
+  - For B85/B87/TC321X
+    - Fixed the issue where the wakeup source obtained through the pm_get_wakeup_src interface was abnormal.
+      - Detailed Description: The wakeup source information returned by the pm_get_wakeup_src interface could be incorrect, preventing the device from correctly identifying the wakeup source.
+      - After Fix: The wakeup source obtained through the pm_get_wakeup_src interface is now accurate.
+      - Update Recommendation: Evaluate if needed.
+- **RSSI**
+  - For B85/B87/TC321X
+    - Fixed the issue where the RSSI value was unstable when scan in connection was enabled.
+      - Detailed Description: When scan in connection is enabled, the device receives both connection packets and advertising packets. The RSSI value obtained through the blc_ll_getLatestAvgRSSI interface did not filter out the advertising packets, so the RSSI value was affected by the advertising packets.
+      - After Fix: In the connection state, the RSSI is updated only from connection packets.
+      - Update Recommendation: Evaluate if needed.
+- **SMP**
+  - For B85/B87/TC321X
+    - Fixed an issue where the Central could not reconnect with a Peripheral device that uses an RPA.
+      - Detailed Description: After the Central completes the encrypted bonding procedure with a Peripheral using an RPA, it fails to recognize the paired device after disconnection, resulting in a failure to reconnect.
+      - After Fix: The Central device can now normally reconnect with a Peripheral device using an RPA.
+      - Update Recommendation: Evaluate if needed.
+  - For B85/B87/TC321X
+    - Fixed an issue where the Central device could not modify its SMP IO capability.
+      - Detailed Description: The Central device's SMP IO capability was hardcoded when sending the Pairing Request, so the application-configured IO capability was ignored.
+      - After Fix: The Central device now uses the IO capability configured by the application.
+      - Update Recommendation: Evaluate if needed.
+- **L2CAP/COC**
+  - For B85/B87/TC321X
+    - Fixed an issue where the Central could not establish an L2CAP CoC connection with a Peripheral device.
+      - Detailed Description: When the Central attempts to establish an L2CAP CoC channel with a Peripheral, an underlying protocol stack interaction exception causes the channel setup to fail.
+      - After Fix: The Central device can now normally establish an L2CAP CoC connection with the Peripheral device.
+      - Update Recommendation: Evaluate if needed.
+  - For B85/B87/TC321X
+    - Fixed an issue where the declared packet length did not match the actual data length when an L2CAP CoC SDU was sent across multiple packets, causing the peer to fail to receive the SDU.
+      - Detailed Description: When an SDU is split into multiple packets, the declared length of some packets could exceed the actual data length, so uninitialized bytes were sent along with the payload. Peers that strictly validate the length then discard the entire SDU, causing reception errors.
+      - After Fix: The declared packet length now matches the actual data length, so no extra bytes are sent and the peer can receive the SDU normally.
+      - Update Recommendation: Evaluate if needed.
+- **Audio**
+  - For B85/B87/TC321X
+    - Fixed the issue where voice could not be started with Google voice mode TVs when using TL_AUDIO_RCU_ADPCM_GATT_GOOGLE mode.
+      - Detailed Description: When the local device operates in TL_AUDIO_RCU_ADPCM_GATT_GOOGLE voice mode, the voice channel fails to establish with the TV because the GET_CAPS_RESP packet returned by the local device contains bits that do not comply with the protocol specification.
+      - After Fix: Voice can be successfully started with TVs running Google voice mode.
+      - Update Recommendation: Evaluate if needed.
+- **Application**
+  - For TC321X
+    - Fixed the issue where the 2.4G OTA test demo has a relatively high probability of OTA upgrade failure.
+      - Detailed Description: Optimized the communication retransmission mechanism and timeout matching strategy, fixed anomalies in the transmission-end confirmation and data validation, and enhanced the stability of firmware upgrades.
+      - After Fix: OTA upgrade can be successfully completed under normal conditions.
+      - Update Recommendation: Evaluate if needed.
+- **HCI**
+  - For B85/B87/TC321X
+    - Fixed an issue where the Controller declared support for some LE commands but returned "Unknown HCI Command" when the Host called them.
+      - Detailed Description: Some LE commands were advertised as supported in "Read Local Supported Commands", but the corresponding HCI handlers were missing, so the Host received "Unknown HCI Command" and could not use these commands.
+      - After Fix: The missing handling logic has now been added.
+      - Update Recommendation: Evaluate if needed.
+
+### Refactoring
+- (B85/B87/TC321X): Added the BT_ADDR_PREFIX macro in mcu_config.h to configure the public device address prefix. blc_initMacAddress now builds the prefix from this macro instead of the per-chip hard-coded company ID. This change only takes effect when no MAC address is stored in flash and the address is generated randomly by software; devices that already have a MAC address stored in flash are not affected. Modify the macro in mcu_config.h if a different prefix is required.
+- (B85/B87/TC321X): Adjusted the MAC address log output to print the Public Address or Random Static Address actually in use, according to BLE_DEVICE_ADDRESS_TYPE.
+- (B85/B87/TC321X): Added CMake build support (CMakeLists.txt and cmake_configs).
+- (B85/B87/TC321X): Completed the adaptation of the post-build scripts for the VS Code build environment; bin_append.sh and tl_check_fw.sh can now run normally in that environment.
+
+### Optimization
+- (TC321X): Optimized power consumption in BLE advertising and connection states, reducing the average operating current and extending the battery life of battery-powered products.
+
+### Known issues
+- N/A
+
+### CodeSize
+
+* **B85**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 54.9                   | 18.6               | 14.9                                   |
+| ble_remote                          | 66.7                   | 21.6               | 16.1                                   |
+| ble_module                          | 63.6                   | 20.9               | 17.1                                   |
+| master_kma_dongle                   | 44.9                   | 20.6               | 11.8                                   |
+| genfsk_ll(stx2rx)                   | 18.2                   | 10.1               | 6.9                                    |
+| tpll(ptx)                           | 19.1                   | 12.5               | 7.3                                    |
+| tpsll(stx2rx)                       | 16.3                   | 10.3               | 6.6                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 54.7                   | 20.1               | 15.7                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 59.7                   | 20.0               | 16.2                                   |
+| hci                                 | 44.8                   | 16.3               | 12.0                                   |
+
+* **B87**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 56.7                   | 20.2               | 16.5                                   |
+| ble_remote                          | 67.8                   | 23.1               | 17.7                                   |
+| ble_module                          | 65.5                   | 22.4               | 18.7                                   |
+| master_kma_dongle                   | 46.4                   | 22.2               | 13.5                                   |
+| genfsk_ll(stx2rx)                   | 20.6                   | 11.7               | 8.3                                    |
+| tpll(ptx)                           | 21.9                   | 14.3               | 9.0                                    |
+| tpsll(stx2rx)                       | 18.7                   | 11.8               | 8.0                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 57.1                   | 21.8               | 17.3                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 62.2                   | 21.5               | 17.7                                   |
+| hci                                 | 46.6                   | 18.1               | 13.7                                   |
+
+* **TC321X**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 65.9                   | 21.1               | 17.3                                   |
+| ble_remote                          | 77.3                   | 24.0               | 18.3                                   |
+| ble_module                          | 75.1                   | 23.0               | 19.2                                   |
+| genfsk_ll(stx2rx)                   | 29.1                   | 12.6               | 9.3                                    |
+| tpll(ptx)                           | 31.0                   | 14.9               | 9.5                                    |
+| tpsll(stx2rx)                       | 27.2                   | 12.8               | 9.0                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 67.1                   | 22.8               | 18.3                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 71.8                   | 22.5               | 18.7                                   |
+| hci                                 | 55.3                   | 18.9               | 14.5                                   |
+
+
+### Version
+
+* SDK 版本: tc_ble_single_sdk V3.4.3.1
+* Chip 版本
+  - B85: TLSR825X
+  - B87: TLSR827X
+  - TC321X (A0/A1/B0)
+* Hardware 版本
+  - B85: C1T139A30_V1_2, C1T139A5_V1_4, C1T139A3_V2_0
+  - B87: C1T197A30_V1_1, C1T197A5_V1_1, C1T201A3_V1_0
+  - TC321X: C1T357A20_V1_1, C1T362A5_V1_0, C1T357A20_V2_1
+* Platform 版本
+  - tc_platform_sdk V3.6.0(c9444ef7)
+* Toolchain 版本
+  - TC32 ELF GCC4.3
+* IDE
+  - [Telink IoT Studio](https://www.telink-semi.com/development-tools)
+  - [Telink VS Code Extension](https://marketplace.visualstudio.com/items?itemName=Telink.tlk)
+### Note
+- (B85/B87/TC321X)：参考设计在初始化阶段新增调用 pm_update_status_info，用于更新并记录设备的唤醒/复位来源。注意，因为该功能会复用模拟寄存器中可能已被其他功能占用的 bit 位，因此 B85 与 B87 默认不支持区分软件复位与硬件复位，需调用接口pm_set_soft_reboot_status_en使能该功能。
+
+### Features
+- **Application**
+  - (B85/B87/TC321X)：新增flash并为其添加保护处理。
+  - (B85/B87/TC321X)：新增Central角色建立L2CAP CoC连接的支持。
+  - (TC321X)：支持通过硬件模块进行红外学习。
+  - (TC321X)：新增吞吐量测试demo（TEST_THROUGHPUT_MASTER / TEST_THROUGHPUT_SLAVE）以及 blc_ll_throughput_init 接口。
+  - (TC321X)：更新了 deep retention 模式的默认提前唤醒时间。
+  - (B87/TC321X)：将电源模式由 LDO_MODE 修改为 DCDC_LDO_MODE，以降低功耗。
+  - (TC321X): 在 ble_slave_2_4_g_switch demo 中增加 genfsk 示例，以便与 2p4g_tpll demo 进行通信。
+
+### Bug Fixes
+- **PM**
+  - For B85/B87/TC321X
+    - 修复了通过 pm_get_wakeup_src 接口获取的唤醒源不正常的问题。
+      - 详细描述：pm_get_wakeup_src 接口返回的唤醒源信息可能出现错误，导致设备无法正确识别唤醒来源。
+      - 修复效果：通过 pm_get_wakeup_src 接口获取的唤醒源信息现已准确。
+      - 更新建议：自行评估。
+- **RSSI**
+  - For B85/B87/TC321X
+    - 修复了连接中使能扫描后 RSSI 值不稳定的问题。
+      - 详细描述：连接中使能扫描后，设备会同时收到连接包与广播包，通过接口blc_ll_getLatestAvgRSSI获取的RSSI值没有滤除广播包，导致RSSI 值受到广播包影响。
+      - 修复效果：连接状态下仅由连接包更新 RSSI。
+      - 更新建议：自行评估。
+- **SMP**
+  - For B85/B87/TC321X
+    - 修复了Central无法与使用RPA地址的Peripheral设备进行回连的问题。
+      - 详细描述：当Central与使用RPA地址的Peripheral设备完成加密绑定后，断连后central无法识别已配对设备，导致无法回连。
+      - 修复效果：Central设备可以与使用RPA地址的Peripheral设备正常回连。
+      - 更新建议：自行评估。
+  - For B85/B87/TC321X
+    - 修复了Central设备无法修改SMP IO capability的问题。
+      - 详细描述：Central设备在发送Pairing Request时，SMP IO capability被硬编码为固定值，导致应用配置的IO capability被忽略。
+      - 修复效果：Central设备使用应用配置的IO capability。
+      - 更新建议：自行评估。
+- **L2CAP/COC**
+  - For B85/B87/TC321X
+    - 修复了Central无法与Peripheral设备建立L2CAP CoC连接的问题。
+      - 详细描述：Central与Peripheral设备建立L2CAP CoC通道时，底层协议栈交互异常导致通道无法成功建立。
+      - 修复效果：Central可以正常与Peripheral设备建立L2CAP CoC连接。
+      - 更新建议：自行评估。
+  - For B85/B87/TC321X
+    - 修复了 L2CAP CoC SDU 分包发送时，声明包长与实际数据长度不一致，导致对端无法正常接收 SDU 的问题。
+      - 详细描述：SDU 被拆分成多个包发送时，部分包的声明长度可能大于实际数据长度，导致未初始化字节随数据一起发出；对长度校验严格的对端会丢弃整个 SDU，造成接收异常。
+      - 修复效果：声明包长与实际数据长度保持一致，不再发送多余字节，对端可正常接收 SDU。
+      - 更新建议：自行评估。
+- **Audio**
+  - For B85/B87/TC321X
+    - 修复了当使用TL_AUDIO_RCU_ADPCM_GATT_GOOGLE语音模式时，无法与支持Google语音模式的电视开启语音的问题。
+      - 详细描述：当本地设备处于TL_AUDIO_RCU_ADPCM_GATT_GOOGLE语音模式时，由于本地设备回复的GET_CAPS_RESP数据包中存在不符合协议规范的位，导致无法与电视端建立语音通道。
+      - 修复效果：可以成功与支持Google语音模式的电视开启语音。
+      - 更新建议：自行评估。
+- **Application**
+  - For TC321X
+    - 修复了2.4G OTA测试demo中高概率出现升级失败的问题。
+      - 详细描述：优化了通信重传机制与超时匹配策略，修复了传输结束确认异常及数据校验漏洞，提升了固件升级的稳定性。
+      - 修复效果：在正常环境下能够完成OTA升级。
+      - 更新建议：自行评估。
+- **HCI**
+  - For B85/B87/TC321X
+    - 修复了控制器声明支持部分 LE 命令，但 Host 调用时返回 Unknown HCI Command 的问题。
+      - 详细描述：部分 LE 命令在 Read Local Supported Commands 中被声明为支持，但缺少对应的 HCI 处理逻辑，导致 Host 调用时返回 Unknown HCI Command，无法正常使用这些命令。
+      - 修复效果：补齐缺失的处理逻辑。
+      - 更新建议：自行评估。
+
+### Refactoring
+- (B85/B87/TC321X)：在 mcu_config.h 中新增 BT_ADDR_PREFIX 宏，用于配置 Public Device Address 前缀。blc_initMacAddress 改为通过该宏生成地址前缀，不再按芯片型号硬编码。该修改仅在 Flash 中没有 MAC 地址、需要软件随机生成地址时生效；Flash 中已存储 MAC 地址的设备不受影响。如需其他前缀，可在 mcu_config.h 中修改该宏。
+- (B85/B87/TC321X)：调整 MAC 地址日志输出，改为按 BLE_DEVICE_ADDRESS_TYPE 打印实际使用的 Public Address 或 Random Static Address。
+- (B85/B87/TC321X)：新增 CMake 构建支持（CMakeLists.txt, cmake_configs）。
+- (B85/B87/TC321X)：完成了 VS Code 构建环境下的后处理流程适配，bin_append.sh, tl_check_fw.sh 现可在该环境下正常执行。
+
+### Optimization
+- (TC321X)：优化了 BLE 广播和连接状态下的功耗，可降低芯片工作平均电流，延长电池供电产品的续航时间。
+
+### Known issues
+- N/A
+
+### CodeSize
+
+* **B85**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 54.9                   | 18.6               | 14.9                                   |
+| ble_remote                          | 66.7                   | 21.6               | 16.1                                   |
+| ble_module                          | 63.6                   | 20.9               | 17.1                                   |
+| master_kma_dongle                   | 44.9                   | 20.6               | 11.8                                   |
+| genfsk_ll(stx2rx)                   | 18.2                   | 10.1               | 6.9                                    |
+| tpll(ptx)                           | 19.1                   | 12.5               | 7.3                                    |
+| tpsll(stx2rx)                       | 16.3                   | 10.3               | 6.6                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 54.7                   | 20.1               | 15.7                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 59.7                   | 20.0               | 16.2                                   |
+| hci                                 | 44.8                   | 16.3               | 12.0                                   |
+
+* **B87**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 56.7                   | 20.2               | 16.5                                   |
+| ble_remote                          | 67.8                   | 23.1               | 17.7                                   |
+| ble_module                          | 65.5                   | 22.4               | 18.7                                   |
+| master_kma_dongle                   | 46.4                   | 22.2               | 13.5                                   |
+| genfsk_ll(stx2rx)                   | 20.6                   | 11.7               | 8.3                                    |
+| tpll(ptx)                           | 21.9                   | 14.3               | 9.0                                    |
+| tpsll(stx2rx)                       | 18.7                   | 11.8               | 8.0                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 57.1                   | 21.8               | 17.3                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 62.2                   | 21.5               | 17.7                                   |
+| hci                                 | 46.6                   | 18.1               | 13.7                                   |
+
+* **TC321X**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 65.9                   | 21.1               | 17.3                                   |
+| ble_remote                          | 77.3                   | 24.0               | 18.3                                   |
+| ble_module                          | 75.1                   | 23.0               | 19.2                                   |
+| genfsk_ll(stx2rx)                   | 29.1                   | 12.6               | 9.3                                    |
+| tpll(ptx)                           | 31.0                   | 14.9               | 9.5                                    |
+| tpsll(stx2rx)                       | 27.2                   | 12.8               | 9.0                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 67.1                   | 22.8               | 18.3                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 71.8                   | 22.5               | 18.7                                   |
+| hci                                 | 55.3                   | 18.9               | 14.5                                   |
+
+
 # V3.4.3.0 (PR)
 
 ### Version

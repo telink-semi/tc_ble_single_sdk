@@ -1,3 +1,444 @@
+## V3.6.0
+
+### Version
+* SDK Version: tc_platform_sdk V3.6.0
+* Chip Version
+  - B80:  TLSR8208/TLSR8373
+  - B80B: TLSR8208 Version B
+  - B85:  TLSR825x/TLSR8359
+  - B87:  TLSR827x/TLSR8355
+  - TC321X(B0/A1/A0)
+  - TC122X(A1/A2/A3)
+  - TC123X(A0)
+* Hardware EVK Version
+  - B80:    C1T261A30_V1_1
+  - B80B:   C1T321A30_V1_0
+  - B85:    C1T139A30_V1_2
+  - B87:    C1T197A30_V1_1
+  - TC321X: C1T357A20_V2_1
+  - TC122x: C1T389A20_V1_0
+  - TC123x: C1T414A20_V1_1
+
+* Toolchain Version
+  - B80, B80B, B85, B87, TC321X(B0/A1/A0), TC122X(A1/A2), TC123X(A0): TC32 ELF GCC4.3
+
+* IDE
+  - [Telink IoT Studio](https://www.telink-semi.com/development-tools)
+  - [Telink VS Code Extension](https://marketplace.visualstudio.com/items?itemName=Telink.tlk)
+
+<hr style="border-bottom:2.5px solid rgb(146, 240, 161)">
+
+### Bug Fixes
+* **pm**
+  * (tc321x) Fix the issue where the upgrade_status_info can't correctly detect DEEP wake-up or reboot state (merge_requests/@1103)
+### BREAKING CHANGES
+* **pm**
+  * (tc321x) delete file pm_internal.h  (merge_requests/@1093)
+* **rf**
+  * (TC321X) The fast settle interfaces have been reworked: the return type of rf_fast_settle_config() is changed from signed char to void; the rf_fast_settle_t struct is simplified (cal_tbl/dcoc_cal removed, tx_fcal/rx_fcal merged into fcal); the legacy interfaces rf_tx_fast_settle_en/rf_tx_fast_settle_dis/rf_rx_fast_settle_en/rf_rx_fast_settle_dis/rf_fast_settle_set_val/rf_tx_fast_settle_get_cal_val/rf_rx_fast_settle_get_cal_valrf_fast_settle_config/rf_fcal_debug/rf_get_rccal_cal_val/rf_set_rccal_cal_val/rf_fast_settle_set_chn_cal_val are no longer available.(merge_requests/@1069)(merge_requests/@1094)
+
+### Features
+* **rf**
+  * (TC321X) Add a new fast settle scheme with simplified interfaces rf_fast_settle_en/rf_fast_settle_dis/rf_fast_settle_get_cal_val.(merge_requests/@1069)
+  * (TC321X) Update the preamble length configuration in BLE mode (1M: 6->2, 2M: 6->3).(merge_requests/@1069)
+* **pm**
+  * (tc321x) PM releated API optimization to reduce ramcode size  (merge_requests/@1082)(merge_requests/@1089)
+  * (B87) add pm status and reboot reason API. Note: Unlike other chips, B87 cannot distinguish between a power-on reset and a soft reset through the pm status API. (merge_requests/@1098)
+  * (B85) update pm status and reboot reason API to compatible with old version. Note: Unlike other chips, B85 cannot distinguish between a power-on reset and a soft reset through the pm status API. (merge_requests/@1098)
+
+* **sys**
+  * (TC122X) A new scheme for calling the code and data in the ROM when using Flash code has been added. This scheme can reduce the consumption of RAM. (merge_requests/@1078)(merge_requests/@1084)
+
+* **BQB_EMI_Demo**
+  * (TC321X) Adapt the BQB to the new fast settle interfaces.(merge_requests/@1069)
+
+* **flash**
+  * (TC321X) A new GT25Q40D flash driver has been added .(merge_requests/@1099)
+  * (TC321X) A new TH25D40UC flash driver has been added .(merge_requests/@1107)
+  * (TC123X) A new P25D24U flash driver has been added.(merge_requests/@1109)
+
+### Refactoring
+* **flash**
+  * (B80/B80B/B85/B87/TC321X/TC122X/TC123X): Added the flash erase/write endurance remarks to the flash driver interfaces. The data-area erase/program interfaces (flash_erase_sector/flash_page_program) now note that the erase/write endurance of the flash data area is 100,000 cycles and that read operations do not affect the endurance, and suggest wear-leveling for applications that frequently update data; the status-register interfaces (flash_write_status and the flash_write_status_mid*/flash_lock_mid*/flash_unlock_mid* series under the drivers/flash folder) now note that the erase/write endurance of the status registers is also 100,000 cycles and that exceeding this limit may cause the status register data to be stored incorrectly. A file-level endurance statement is also added to flash.h. (merge_requests/@1112)
+### Performance Improvements
+* **clock**
+  * (tc321x) After suspend wakeup, power down the 24M RC clock when it is not used to reduce the current after wakeup.(merge_requests/@1088)
+* **.S**
+  * (B80/B80B) In OTP boot mode with ALL_SRAM_CODE=1, shut down the OTP and power down the flash in advance after waking up from deep retention sleep to reduce power consumption. (merge_requests/@1057)
+* **gpio**
+  * (B80/B85/B87/B89/TC321X/TC122X/TC123X) Add `_attribute_no_inline_` to `gpio_analog_resistance_init` to prevent it from being inlined into `gpio_init` in `.ram_code`, and use `reg_gpio_pe_setting1/setting2` for the PE group configuration, to reduce `.ram_code` usage. (merge_requests/@1085)
+
+### 版本
+* SDK 版本: tc_platform_sdk V3.6.0
+* 芯片版本
+  - B80:  TLSR8208/TLSR8373
+  - B80B: TLSR8208 Version B
+  - B85:  TLSR825x/TLSR8359
+  - B87:  TLSR827x/TLSR8355
+  - TC321X(B0/A1/A0)
+  - TC122X(A1/A2/A3)
+  - TC123X(A0)
+* 硬件评估板版本
+  - B80:    C1T261A30_V1_1
+  - B80B:   C1T321A30_V1_0
+  - B85:    C1T139A30_V1_2
+  - B87:    C1T197A30_V1_1
+  - TC321X: C1T357A20_V2_1
+  - TC122x: C1T389A20_V1_0
+  - TC123x: C1T414A20_V1_1
+  
+* 工具链版本
+  - B80, B80B, B85, B87, TC321X(B0/A1/A0), TC122X(A1/A2), TC123X(A0): TC32 ELF GCC4.3 
+
+* IDE
+  - [Telink IoT Studio](https://www.telink-semi.com/development-tools)
+  - [Telink VS Code Extension](https://marketplace.visualstudio.com/items?itemName=Telink.tlk)
+
+<hr style="border-bottom:2.5px solid rgb(146, 240, 161)">
+
+### Bug Fixes
+* **pm**
+  * (tc321x) 修复升级状态接口无法正确判断DEEP唤醒状态或reboot状态问题 (merge_requests/@1103)
+### BREAKING CHANGES
+* **pm**
+  * (tc321x) 删除pm_internal.h文件 (merge_requests/@1093)
+* **rf**
+  * (TC321X) fast settle相关接口重构：rf_fast_settle_config()返回值由signed char改为void；rf_fast_settle_t结构体精简（移除cal_tbl/dcoc_cal，tx_fcal/rx_fcal合并为fcal）；不再提供旧接口rf_tx_fast_settle_en/rf_tx_fast_settle_dis/rf_rx_fast_settle_en/rf_rx_fast_settle_dis/rf_fast_settle_set_val/rf_tx_fast_settle_get_cal_val/rf_rx_fast_settle_get_cal_val/rf_fast_settle_config/rf_fcal_debug/rf_get_rccal_cal_val/rf_set_rccal_cal_val/rf_fast_settle_set_chn_cal_val。(merge_requests/@1069)(merge_requests/@1094)
+
+### Features
+* **rf**
+  * (TC321X) 新增新版fast settle方案及简化接口rf_fast_settle_en/rf_fast_settle_dis/rf_fast_settle_get_cal_val。(merge_requests/@1069)
+  * (TC321X) 更新BLE模式下preamble长度(1M:6->2,2M:6->3)配置。(merge_requests/@1069)
+* **pm**
+  * (tc321x) PM相关接口优化，以减小ramcode体积。 (merge_requests/@1082)(merge_requests/@1089)
+  * (B87) 新增pm status和reboot reason接口。需要注意，B87 pm status接口不能区分上电复位和软复位。 (merge_requests/@1098)
+  * (B85) 更新pm status和reboot reason接口，解决旧版本兼容性问题。需要注意，B85 pm status接口不能区分上电复位和软复位。 (merge_requests/@1098)
+
+* **sys**
+  * (TC122X) 新增使用flash代码时调用rom中的代码和数据的方案，此方案可以减小ram的消耗。 (merge_requests/@1078)(merge_requests/@1084)
+
+* **BQB_EMI_Demo**
+  * (TC321X) BQB适配新版fast settle接口。(merge_requests/@1069)
+
+* **flash**
+  * (TC321X) 新增GT25Q40D驱动。(merge_requests/@1099)
+  * (TC321X) 新增TH25D40UC驱动。(merge_requests/@1107)
+  * (TC123X) 新增P25D24U驱动。(merge_requests/@1109)
+
+### Refactoring
+* **flash**
+  * (B80/B80B/B85/B87/TC321X/TC122X/TC123X)：在flash驱动接口上补充擦写寿命说明。数据区擦写接口（flash_erase_sector/flash_page_program）注明flash数据区擦写寿命为10万次、读操作不影响寿命，并建议频繁更新数据的应用采用磨损均衡策略；状态寄存器接口（flash_write_status，以及drivers/flash目录下的flash_write_status_mid*/flash_lock_mid*/flash_unlock_mid*系列）注明状态寄存器擦写寿命同为10万次，超限可能导致状态寄存器数据存储错误。同时在flash.h文件头部增加文件级寿命说明。(merge_requests/@1112)
+### Performance Improvements
+* **clock**
+  * (tc321x) suspend唤醒后，在不使用24M RC的时候关掉RC时钟，来降低唤醒后的电流。(merge_requests/@1088)
+* **.S**
+  * (B80/B80B) OTP启动模式下，ALL_SRAM_CODE=1时，deep retention唤醒后提前关闭OTP并关闭Flash电源以降低功耗。 (merge_requests/@1057)
+* **gpio**
+  * (B80/B85/B87/B89/TC321X/TC122X/TC123X) 给 `gpio_analog_resistance_init` 添加 `_attribute_no_inline_`，避免其被内联进 `.ram_code` 段的 `gpio_init`；PE 组配置改用 `reg_gpio_pe_setting1/setting2`，以减小 `.ram_code` 占用。 (merge_requests/@1085)
+---
+
+## V3.5.2
+
+### Version
+* SDK Version: tc_platform_sdk V3.5.2
+* Chip Version
+  - B80:  TLSR8208/TLSR8373
+  - B80B: TLSR8208 Version B
+  - B85:  TLSR825x/TLSR8359
+  - B87:  TLSR827x/TLSR8355
+  - TC321X(B0/A1/A0)
+  - TC122X(A1/A2/A3)
+  - TC123X(A0)
+* Hardware EVK Version
+  - B80:    C1T261A30_V1_1
+  - B80B:   C1T321A30_V1_0
+  - B85:    C1T139A30_V1_2
+  - B87:    C1T197A30_V1_1
+  - TC321X: C1T357A20_V2_1
+  - TC122x: C1T389A20_V1_0
+  - TC123x: C1T414A20_V1_1
+
+* Toolchain Version
+  - B80, B80B, B85, B87, TC321X(B0/A1/A0), TC122X(A1/A2), TC123X(A0): TC32 ELF GCC4.3
+
+* IDE
+  - [Telink IoT Studio](https://www.telink-semi.com/development-tools)
+  - [Telink VS Code Extension](https://marketplace.visualstudio.com/items?itemName=Telink.tlk)
+
+<hr style="border-bottom:2.5px solid rgb(146, 240, 161)">
+
+### Bug Fixes
+* N/A
+### BREAKING CHANGES
+* N/A
+### Features
+* **calibration**
+  * (TC123X) Add logic to read calibration values and IEEE address from the 256KB Flash.(merge_requests/@1071)
+
+### Refactoring
+* N/A
+
+### Performance Improvements
+* N/A
+### 版本
+* SDK 版本: tc_platform_sdk V3.5.2
+* 芯片版本
+  - B80:  TLSR8208/TLSR8373
+  - B80B: TLSR8208 Version B
+  - B85:  TLSR825x/TLSR8359
+  - B87:  TLSR827x/TLSR8355
+  - TC321X(B0/A1/A0)
+  - TC122X(A1/A2/A3)
+  - TC123X(A0)
+* 硬件评估板版本
+  - B80:    C1T261A30_V1_1
+  - B80B:   C1T321A30_V1_0
+  - B85:    C1T139A30_V1_2
+  - B87:    C1T197A30_V1_1
+  - TC321X: C1T357A20_V2_1
+  - TC122x: C1T389A20_V1_0
+  - TC123x: C1T414A20_V1_1
+  
+* 工具链版本
+  - B80, B80B, B85, B87, TC321X(B0/A1/A0), TC122X(A1/A2), TC123X(A0): TC32 ELF GCC4.3 
+
+* IDE
+  - [Telink IoT Studio](https://www.telink-semi.com/development-tools)
+  - [Telink VS Code Extension](https://marketplace.visualstudio.com/items?itemName=Telink.tlk)
+
+<hr style="border-bottom:2.5px solid rgb(146, 240, 161)">
+
+### Bug Fixes
+* N/A
+### BREAKING CHANGES
+* N/A
+### Features
+* N/A
+### Refactoring
+* **calibration**
+  * (TC123X) 增加从 256K 容量的 flash 中读取校准值和 ieee 地址值的逻辑.(merge_requests/@1071)
+### Performance Improvements
+* N/A
+---
+
+## V3.5.1
+
+### Version
+* SDK Version: tc_platform_sdk V3.5.1
+* Chip Version
+  - B80:  TLSR8208/TLSR8373
+  - B80B: TLSR8208 Version B
+  - B85:  TLSR825x/TLSR8359
+  - B87:  TLSR827x/TLSR8355
+  - TC321X(B0/A1/A0)
+  - TC122X(A1/A2/A3)
+  - TC123X(A0)
+* Hardware EVK Version
+  - B80:    C1T261A30_V1_1
+  - B80B:   C1T321A30_V1_0
+  - B85:    C1T139A30_V1_2
+  - B87:    C1T197A30_V1_1
+  - TC321X: C1T357A20_V2_1
+  - TC122x: C1T389A20_V1_0
+  - TC123x: C1T414A20_V1_1
+
+* Toolchain Version
+  - B80, B80B, B85, B87, TC321X(B0/A1/A0), TC122X(A1/A2), TC123X(A0): TC32 ELF GCC4.3
+
+* IDE
+  - [Telink IoT Studio](https://www.telink-semi.com/development-tools)
+  - [Telink VS Code Extension](https://marketplace.visualstudio.com/items?itemName=Telink.tlk)
+
+<hr style="border-bottom:2.5px solid rgb(146, 240, 161)">
+
+### Bug Fixes
+* **watchdog**
+    * (TC122X/TC123X):Fixed an issue where the 32k watchdog reset time could be shorter than the configured interval due to hardware inaccuracies. (merge_requests/@1045)
+    * Detailed description:To ensure that the watchdog reset time never falls below the set interval, software compensation has been introduced by adding a maximum allowable timing error as an offset during interval configuration.  
+    * Fixing effect:The 32k watchdog reset time will never be less than the configured interval. 
+    * Update suggestion: Using the watchdog must be updated.
+
+### BREAKING CHANGES
+* N/A
+
+### Features
+* **rf**
+  * (B80/B80B/B85/B87/TC321X/TC122X) Added EMI_Demo support. (merge_requests/@1041)(merge_requests/@1056)(merge_requests/@1064)
+* **audio/adc**
+  * (TC123X) Add demo for concurrent usage of audio and ADC. (merge_requests/@1046)
+
+### Refactoring
+* **pm**
+   * (TC321X) The `pm_set_power_mode` interface is not publicly available; removed the interface declaration. (merge_requests/@1010)
+* **rf**
+  * (TC321X) Optimize RF‑related configurations to improve communication stability. (merge_requests/@1014)
+* **.cproject**
+  * (B80/B80B/B85/B87/TC321X/TC122x/TC123x) Update the configuration location of compilation options in the project. (merge_requests/@1058)
+
+### Performance Improvements
+* N/A
+
+### 版本
+* SDK 版本: tc_platform_sdk V3.5.1
+* 芯片版本
+  - B80:  TLSR8208/TLSR8373
+  - B80B: TLSR8208 Version B
+  - B85:  TLSR825x/TLSR8359
+  - B87:  TLSR827x/TLSR8355
+  - TC321X(B0/A1/A0)
+  - TC122X(A1/A2/A3)
+  - TC123X(A0)
+* 硬件评估板版本
+  - B80:    C1T261A30_V1_1
+  - B80B:   C1T321A30_V1_0
+  - B85:    C1T139A30_V1_2
+  - B87:    C1T197A30_V1_1
+  - TC321X: C1T357A20_V2_1
+  - TC122x: C1T389A20_V1_0
+  - TC123x: C1T414A20_V1_1
+  
+* 工具链版本
+  - B80, B80B, B85, B87, TC321X(B0/A1/A0), TC122X(A1/A2), TC123X(A0): TC32 ELF GCC4.3 
+
+* IDE
+  - [Telink IoT Studio](https://www.telink-semi.com/development-tools)
+  - [Telink VS Code Extension](https://marketplace.visualstudio.com/items?itemName=Telink.tlk)
+
+<hr style="border-bottom:2.5px solid rgb(146, 240, 161)">
+
+### Bug Fixes
+* **watchdog**
+    * (TC122X/TC123X): 修复了32k watchdog因硬件误差导致复位时间可能小于设置时间的问题(merge_requests/@1045)
+    * 详细描述: 为了保证在设置interval时，watchdog的复位时间不会小于设置时间，在设置interval时，软件上增加了最大的时间误差，作为补偿值。
+    * 修复效果: 32k watchdog复位时间永远不会小于设置时间。
+    * 更新建议：使用watchdog必须更新。
+
+### BREAKING CHANGES
+* N/A
+
+### Features
+* **rf**
+  * (B80/B80B/B85/B87/TC321X/TC122X) 添加EMI_Demo支持。 (merge_requests/@1041)(merge_requests/@1056)(merge_requests/@1064)
+* **audio/adc**
+  * (TC123X) 增加 audio 和 adc 同时使用的示例demo。(merge_requests/@1046)
+
+### Refactoring
+* **pm**
+  * (TC321X) pm_set_power_mode接口不对外开放，删掉接口声明. (merge_requests/@1010)
+* **rf**
+  * (TC321X) 优化RF相关配置，提高通信稳定性. (merge_requests/@1014)
+* **.cproject**
+  * (B80/B80B/B85/B87/TC321X/TC122x/TC123x) 更新工程中编译选项的配置位置。 (merge_requests/@1058)
+
+### Performance Improvements
+* N/A
+---
+
+## V3.5.0
+
+### Version
+* SDK Version: tc_platform_sdk V3.5.0
+* Chip Version
+  - B80:  TLSR8208/TLSR8373
+  - B80B: TLSR8208 Version B
+  - B85:  TLSR825x/TLSR8359
+  - B87:  TLSR827x/TLSR8355
+  - TC321X(B0/A1/A0)
+  - TC122X(A1/A2)
+  - TC123X(A0)
+* Hardware EVK Version
+  - B80:    C1T261A30_V1_1
+  - B80B:   C1T321A30_V1_0
+  - B85:    C1T139A30_V1_2
+  - B87:    C1T197A30_V1_1
+  - TC321X: C1T357A20_V2_1
+  - TC122x: C1T389A20_V1_0
+  - TC123x: C1T414A20_V1_1
+
+* Toolchain Version
+  - B80, B80B, B85, B87, TC321X(B0/A1/A0), TC122X(A1/A2), TC123X(A0): TC32 ELF GCC4.3 ( IDE:[Telink IoT Studio](https://www.telink-semi.com/development-tools) )
+
+<hr style="border-bottom:2.5px solid rgb(146, 240, 161)">
+
+### Bug Fixes
+* **gpio**
+  * (TC321X):Fix the issue in gpio_set_interrupt_risc0/1/2/3 where other interrupts are mistakenly cleared.(merge_requests/@977)
+      - Detailed description:Because |= retains all bits that have been set to 1 and writes them back, under the influence of the W1C (Write 1 to Clear) mechanism, this will cause the interrupt flag bits that are queuing up for processing to be mistakenly cleared.
+      - After Fix:：Fixed the issue of mistakenly clearing other interrupts.
+      - Update Recommendation:: When using RSIC IRQ, an update is necessary.
+
+### BREAKING CHANGES
+* N/A
+
+### Features
+* **rf**
+  * (TC321X) Added interfaces related to the fast settle function. (merge_requests/@925)
+  * (B80/B85/B87/B89/TC1211/TC321X) Update comments for the rf_start_srx2tx function. (merge_requests/@1016)
+  * (B80/B85/B87/B89/TC1211/TC321X) Remove the redundant call to the `gpio_init` function in the RF Demo application. (merge_requests/@1016)
+* **BQB_EMI_Demo**
+  * (TC321X) Adapted the BQB to support the fast settle function. (merge_requests/@925)
+* **STIMER**
+  * (TC321X) Added interfaces stimer_get_lev_irq_status and stimer_clr_lev_irq_status for getting/clearing the stimer track 32k interrupt and the interrupt for completing the reading of the 32k tick value. (merge_requests/@993)
+
+ ### Refactoring
+* N/A
+
+### Performance Improvements
+* **ir**
+  * (TC321X) Optimize the IR learning distance to improve the performance of infrared signal reception and enhance the reliability of remote control learning functionality.(merge_requests/@1013)
+
+### 版本
+* SDK 版本: tc_platform_sdk V3.5.0
+* 芯片版本
+  - B80:  TLSR8208/TLSR8373
+  - B80B: TLSR8208 Version B
+  - B85:  TLSR825x/TLSR8359
+  - B87:  TLSR827x/TLSR8355
+  - TC321X(B0/A1/A0)
+  - TC122X(A1/A2)
+  - TC123X(A0)
+* 硬件评估板版本
+  - B80:    C1T261A30_V1_1
+  - B80B:   C1T321A30_V1_0
+  - B85:    C1T139A30_V1_2
+  - B87:    C1T197A30_V1_1
+  - TC321X: C1T357A20_V2_1
+  - TC122x: C1T389A20_V1_0
+  - TC123x: C1T414A20_V1_1
+  
+* 工具链版本
+  - B80, B80B, B85, B87, TC321X(B0/A1/A0), TC122X(A1/A2), TC123X(A0): TC32 ELF GCC4.3 ( IDE:[Telink IoT Studio](https://www.telink-semi.com/development-tools) )
+
+<hr style="border-bottom:2.5px solid rgb(146, 240, 161)">
+
+### Bug Fixes
+* **gpio**
+  * (TC321X):修复gpio_set_interrupt_risc0/1/2/3中，误清除其他中断的问题。(merge_requests/@977)
+      - 详细描述:由于 |= 会保留所有已置 1 的位并写回，受 W1C (Write 1 to Clear) 机制影响，这会导致那些正在排队等待处理的中断标志位被误清除。
+      - 修复效果：修复了误清除其他中断的问题。
+      - 更新建议:使用rsic irq 时 必须更新。
+
+### BREAKING CHANGES
+* N/A
+
+### Features
+* **rf**
+  * (TC321X) 添加fast settle功能相关接口。 (merge_requests/@925)
+  * (B80/B85/B87/B89/TC1211/TC321X) 更新 rf_start_srx2tx 函数的注释。 (merge_requests/@1016)
+  * (B80/B85/B87/B89/TC1211/TC321X) 移除RF Demo应用中的重复调用`gpio_init`函数。 (merge_requests/@1016)
+* **BQB_EMI_Demo**
+  * (TC321X) BQB 适配Fast settle 功能。(merge_requests/@925)
+* **STIMER**
+  * (TC321X) 新增接口stimer_get_lev_irq_status和stimer_clr_lev_irq_status用于获取/清除stimer track 32k中断和读取32k tick值完成中断。 (merge_requests/@993)
+
+### Refactoring
+* N/A
+
+### Performance Improvements
+* **ir**
+  * (TC321X) 优化IR学习距离，提高红外信号接收性能，增强遥控器学习功能的可靠性。(merge_requests/@1013)
+---
+
 ## V3.4.0
 
 ### Version
@@ -2544,5 +2985,3 @@
 ### Known issues
 
 * N/A
-
-

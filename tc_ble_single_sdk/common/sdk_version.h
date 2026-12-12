@@ -28,7 +28,7 @@
 #define	CERTIFICATION_MARK			3
 #define	SOFT_STRUCTURE				4
 #define	MAJOR_VERSION				3
-#define	MINOR_VERSION				0
+#define	MINOR_VERSION				1
 #define	PATCH_NUM					0
 
 #define CUSTOM_MAJOR_VERSION		0

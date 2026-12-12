@@ -352,18 +352,7 @@ static _always_inline unsigned int  pm_get_32k_cur_tick(void)
  *              [DRIV-1966]The power consumption of 24m rc is 400uA in DCDC mode.
  * @return      none.
  */
-static _always_inline void pm_24mrc_power_up(void)
-{
-    if (!g_24m_rc_is_used) {
-    	analog_write(areg_aon_0x05, analog_read(areg_aon_0x05) & ~(BIT(2))); //power on 24M RC
-
-        /*
-         * the calibration of 24m RC should wait for 1us if just power it up.
-         * (added by jilong.liu, confirmed by yangya at 20240805)
-        */
-    	sleep_us(2);
-    }
-}
+_attribute_ram_code_sec_noinline_ void pm_24mrc_power_up(void);
 
 /**
  * @brief       This function is used to power down 24m rc.
@@ -375,12 +364,7 @@ static _always_inline void pm_24mrc_power_up(void)
  *              3. Doing digital module power switch
  *              4. Enter sleep.
  */
-static _always_inline void pm_24mrc_power_down_if_unused(void)
-{
-    if (!g_24m_rc_is_used) {
-    	analog_write(areg_aon_0x05, analog_read(areg_aon_0x05) | BIT(2)); //power down 24M RC
-    }
-}
+_attribute_ram_code_sec_noinline_ void pm_24mrc_power_down_if_unused(void);
 
 /**
  * @brief       This function is used to determine the stability of the crystal oscillator.

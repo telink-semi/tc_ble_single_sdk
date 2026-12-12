@@ -364,7 +364,8 @@ _attribute_no_inline_ void user_init_normal(void)
 
 	blc_readFlashSize_autoConfigCustomFlashSector();
 
-	/* attention that this function must be called after "blc_readFlashSize_autoConfigCustomFlashSector" !!!*/
+	pm_update_status_info(1);
+	/* attention that this function must be called after "blc_readFlashSize_autoConfigCustomFlashSector" and "pm_update_status_info" !!!*/
 	blc_app_loadCustomizedParameters_normal();
 
 
@@ -459,6 +460,8 @@ _attribute_no_inline_ void user_init_normal(void)
 				blc_pm_setDeepsleepRetentionEarlyWakeupTiming(260);
 			#elif((MCU_CORE_TYPE == MCU_CORE_827x))
 				blc_pm_setDeepsleepRetentionEarlyWakeupTiming(270);
+			#else
+				blc_pm_setDeepsleepRetentionEarlyWakeupTiming(380);
 			#endif
 		#else
 			bls_pm_setSuspendMask (SUSPEND_ADV | SUSPEND_CONN);

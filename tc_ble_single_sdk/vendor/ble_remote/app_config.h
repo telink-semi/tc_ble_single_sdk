@@ -83,7 +83,7 @@
 	/* can only choose BOARD_827X_RCU_C1T197A5*/
 	#define BOARD_SELECT							BOARD_827X_RCU_C1T197A5
 #elif (__PROJECT_TC321X_BLE_REMOTE__)
-	/* can only choose BOARD_827X_RCU_C1T362A5*/
+	/* can only choose BOARD_TC321X_RCU_C1T362A5*/
 	#define BOARD_SELECT							BOARD_TC321X_RCU_C1T362A5
 #endif
 
@@ -211,7 +211,7 @@
 #define 		IR_TEXT			0x76
 #define 		IR_VOICE		0x77
 #define 		IR_PAUSE		0x78
-
+#define 		IR_LEARN_RESET	0x79
 #define			T_VK_CH_UP		0xd0
 #define			T_VK_CH_DN		0xd1
 
@@ -220,12 +220,12 @@
 //	#define 		GPIO_IR_CONTROL			GPIO_PD0
 
 	#define		KB_MAP_NORMAL	{\
-					{0, 	    1,				2,			3,		4,		}, \
-					{VOICE,	 	KEY_MODE_SWITCH,7,			8,		9		}, \
-					{10,		11,				12,			13,		14,		}, \
-					{15,		16,				17,			18,		19,		}, \
-					{20,		21,				22,			23,		24,		}, \
-					{25,		26,				27,			28,		29,		}, }
+					{0, 	    	1,				2,			3,		4,		}, \
+					{VOICE,	 		KEY_MODE_SWITCH,7,			8,		9		}, \
+					{10,			11,				12,			13,		14,		}, \
+					{IR_LEARN_RESET,16,				17,			18,		19,		}, \
+					{20,			21,				22,			23,		24,		}, \
+					{25,			26,				27,			28,		29,		}, }
 
 
 	#define		KB_MAP_BLE	{\

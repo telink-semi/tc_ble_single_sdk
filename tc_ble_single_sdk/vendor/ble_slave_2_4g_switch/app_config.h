@@ -42,6 +42,8 @@
 #define GEN_FSK_STX                                 0x13
 #define GEN_FSK_STX2RX                              0x14
 #define GEN_FSK_TX                                  0x15
+#define GEN_FSK_STX_WITH_TPLL                       0x16
+#define GEN_FSK_SRX_WITH_TPLL                       0X17
 
 #define TPLL_PRX                                    0x20
 #define TPLL_PTX                                    0x21
@@ -54,7 +56,9 @@
 #define TL_TPLL_PRX                                 0x40
 #define TL_TPLL_PTX                                 0x41
 
-#define TEST_2P4G_MODE                              TPSLL_STX2RX
+#define TEST_2P4G_MODE                              GEN_FSK_STX_WITH_TPLL
+
+#define RF_DEBUG_IO_ENABLE 1
 
 /* Flash Protection:
  * 1. Flash protection is enabled by default in SDK. User must enable this function on their final mass production application.

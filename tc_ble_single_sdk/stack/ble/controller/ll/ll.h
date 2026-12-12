@@ -193,4 +193,11 @@ void        blc_ll_write_flash_status(flash_status_typedef_e type , unsigned sho
  */
 void		rf_ble_state_reset(void);
 
+
+/**
+ * @brief      this function is used to initialize throughput function.
+ * @param      none
+ * @return     none
+ */
+void        blc_ll_throughput_init(void);
 #endif /* LL__H_ */

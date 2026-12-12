@@ -99,7 +99,8 @@ typedef struct{
 	u32 sending_start_time;
 }ir_send_ctrl_t;
 
-ir_send_ctrl_t ir_send_ctrl;
+extern ir_send_ctrl_t ir_send_ctrl;
+extern u8 ir_hw_initialed;
 
 /**
  * @brief      this function is used to init IR

@@ -125,7 +125,7 @@ void tpll_config_init(signed short chnn)
      * rf configuration
      * notes:b80 rx does not support multiple pipes
      */
-    unsigned char rx_address[5] = {0xe7,0xe7,0xe7,0xe7,0xe7};
+    unsigned char rx_address[4] = {0x53, 0x78, 0x56, 0x52};
 #if(MCU_CORE_TYPE == MCU_CORE_TC321X)
     set_rf_chn_for_init(7);
 #endif
@@ -137,7 +137,7 @@ void tpll_config_init(signed short chnn)
 #elif(MCU_CORE_TYPE == MCU_CORE_827x)
     TPLL_SetOutputPower(RF_POWER_P0p52dBm);
 #endif
-    TPLL_SetAddressWidth(ADDRESS_WIDTH_5BYTES);
+    TPLL_SetAddressWidth(ADDRESS_WIDTH_4BYTES);
     TPLL_ClosePipe(TPLL_PIPE_ALL);
     TPLL_SetAddress(TPLL_PIPE0, rx_address);
     TPLL_OpenPipe(TPLL_PIPE0);

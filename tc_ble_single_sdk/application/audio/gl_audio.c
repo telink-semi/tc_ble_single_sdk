@@ -289,19 +289,18 @@ int app_auido_google_callback(void* p)
 
 		else if (PTT == model)
 		{
-			//htt model
+			//ptt model and on request model
+			on_request_audio_model_enable_flags = 1;
 			ptt_audio_model_enable_flags = 1;
 		}
 
 		else if (HTT == model)
 		{
-			//htt model
+			//htt model, ptt model and on request model
+			on_request_audio_model_enable_flags = 1;
+			ptt_audio_model_enable_flags = 1;
 			htt_audio_model_enable_flags = 1;
 		}
-//		STB,Android o
-		on_request_audio_model_enable_flags = 1;
-		ptt_audio_model_enable_flags = 0;
-		htt_audio_model_enable_flags = 0;
 
 
 		if(htt_audio_model_enable_flags || ptt_audio_model_enable_flags)
@@ -330,12 +329,12 @@ int app_auido_google_callback(void* p)
 			sendBuff[0] = ATV_MIC_CHAR_RSP_CAP;
 			sendBuff[1] = VERSION_10_HIGH; //major version
 			sendBuff[2] = VERSION_10_LOW; //minor version
-			sendBuff[3] = v4CS_BOTH_HIGH; //codecs_supported high
-			sendBuff[4] = v4CS_BOTH_LOW; //codecs_supported low:  0x0001-8Khz(ADPCM,16bits), 0x0003-8K/16Khz(ADPCM,16bits)
-			sendBuff[5] = v4BF_HIGH; //frame lengths high
-			sendBuff[6] = v4BF_LOW; //frame lengths low -- 134Byts
-			sendBuff[7] = BYTE_20_HIGH; //packet lengths high
-			sendBuff[8] = BYTE_20_LOW; //packet lengths low -- 20 Bytes
+			sendBuff[3] = CS_16K16B; //codecs_supported 16Khz(ADPCM,16bits)
+			sendBuff[4] = ON_REQUEST;
+			sendBuff[5] = BYTE_20_HIGH; //frame lengths high
+			sendBuff[6] = BYTE_20_LOW; //frame lengths low -- 20byte
+			sendBuff[7] = EcReserved; // not used
+			sendBuff[8] = 0x00; //not used
 
 		}
 

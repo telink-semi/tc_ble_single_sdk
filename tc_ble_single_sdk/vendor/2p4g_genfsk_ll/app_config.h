@@ -62,7 +62,7 @@
 #define APP_FLASH_INIT_LOG_EN				1
 #define APP_FLASH_PROT_LOG_EN				1
 #define APP_BATT_CHECK_LOG_EN				1
-#define RF_DEBUG_IO_ENABLE                  1
+#define RF_DEBUG_IO_ENABLE                  0
 /////////////////////// Sample Board Select Configuration ///////////////////////////////
 #if (__PROJECT_TC321X_2P4G_GENFSK_LL__)
     //support BOARD_TC321X_EVK_C1T357A20 & BOARD_TC321X_EVK_C1T357A20_V2_1

@@ -237,10 +237,10 @@ typedef enum{
 /* Advertisement Type */
 typedef enum{
   ADV_TYPE_CONNECTABLE_UNDIRECTED             = 0x00,  // ADV_IND
-  ADV_TYPE_CONNECTABLE_DIRECTED_HIGH_DUTY     = 0x01,  // ADV_INDIRECT_IND (high duty cycle)
+  ADV_TYPE_CONNECTABLE_DIRECTED_HIGH_DUTY     = 0x01,  // ADV_DIRECT_IND (high duty cycle)
   ADV_TYPE_SCANNABLE_UNDIRECTED               = 0x02 , // ADV_SCAN_IND
   ADV_TYPE_NONCONNECTABLE_UNDIRECTED          = 0x03 , // ADV_NONCONN_IND
-  ADV_TYPE_CONNECTABLE_DIRECTED_LOW_DUTY      = 0x04,  // ADV_INDIRECT_IND (low duty cycle)
+  ADV_TYPE_CONNECTABLE_DIRECTED_LOW_DUTY      = 0x04,  // ADV_DIRECT_IND (low duty cycle)
 }adv_type_t;
 
 /* Own Address Type */

@@ -466,7 +466,8 @@ _attribute_no_inline_ void user_init_normal(void)
 
 	blc_readFlashSize_autoConfigCustomFlashSector();
 
-	/* attention that this function must be called after "blc_readFlashSize_autoConfigCustomFlashSector" !!!*/
+	pm_update_status_info(1);
+	/* attention that this function must be called after "blc_readFlashSize_autoConfigCustomFlashSector" and "pm_update_status_info" !!!*/
 	blc_app_loadCustomizedParameters_normal();
 
 
@@ -510,13 +511,14 @@ _attribute_no_inline_ void user_init_normal(void)
 	u8  mac_random_static[6];
 	/* for 512K Flash, flash_sector_mac_address equals to 0x76000, for 1M  Flash, flash_sector_mac_address equals to 0xFF000 */
 	blc_initMacAddress(flash_sector_mac_address, mac_public, mac_random_static);
-	tlkapi_send_string_data(APP_LOG_EN,"[APP][INI]Public Address", mac_public, 6);
 
 	#if(BLE_DEVICE_ADDRESS_TYPE == BLE_DEVICE_ADDRESS_PUBLIC)
 		app_own_address_type = OWN_ADDRESS_PUBLIC;
+		tlkapi_send_string_data(APP_LOG_EN,"[APP][INI]Public Address", mac_public, 6);
 	#elif(BLE_DEVICE_ADDRESS_TYPE == BLE_DEVICE_ADDRESS_RANDOM_STATIC)
 		app_own_address_type = OWN_ADDRESS_RANDOM;
 		blc_ll_setRandomAddr(mac_random_static);
+		tlkapi_send_string_data(APP_LOG_EN,"[APP][INI]Random Static Address", mac_random_static, 6);
 	#endif
 
 	blc_ll_initBasicMCU();                      //mandatory
@@ -658,7 +660,7 @@ _attribute_no_inline_ void user_init_normal(void)
 			#if(MCU_CORE_TYPE == MCU_CORE_825x || MCU_CORE_TYPE == MCU_CORE_827x)
 				blc_pm_setDeepsleepRetentionEarlyWakeupTiming(270);
 			#else
-				blc_pm_setDeepsleepRetentionEarlyWakeupTiming(340);
+				blc_pm_setDeepsleepRetentionEarlyWakeupTiming(380);
 			#endif
 
 		#else

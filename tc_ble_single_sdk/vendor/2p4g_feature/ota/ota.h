@@ -41,12 +41,13 @@
 #define OTA_CMD_ID_END_RSP        0x04
 #define OTA_CMD_ID_VERSION_REQ    0x05
 #define OTA_CMD_ID_VERSION_RSP    0x06
+#define OTA_CMD_ID_END_RSP_ACK    0x07
 
 
-#define OTA_DURATION                (5 * 1000 * 1000)
+#define OTA_DURATION                (25 * 1000 * 1000)
 
 #define OTA_FRAME_PAYLOAD_MAX     (48+2)
-#define OTA_RETRY_MAX             10
+#define OTA_RETRY_MAX             60
 #define OTA_APPEND_INFO_LEN              2 // FW_CRC 2 BYTE
 
 typedef struct {
@@ -85,6 +86,7 @@ enum {
     OTA_SLAVE_STATE_START_READY,
     OTA_SLAVE_STATE_DATA_READY,
     OTA_SLAVE_STATE_END_READY,
+    OTA_SLAVE_STATE_END_WAIT_RSP_ACK,
     OTA_SLAVE_STATE_END,
     OTA_SLAVE_STATE_ERROR
 };

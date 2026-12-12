@@ -50,7 +50,7 @@ int main (void)
 	#if(MCU_CORE_TYPE == MCU_CORE_825x)
 		cpu_wakeup_init();
 	#elif(MCU_CORE_TYPE == MCU_CORE_827x)
-		cpu_wakeup_init(LDO_MODE,INTERNAL_CAP_XTAL24M);
+		cpu_wakeup_init(DCDC_LDO_MODE,INTERNAL_CAP_XTAL24M);
 	#endif
 
 	#if(MCU_CORE_TYPE == MCU_CORE_TC321X)

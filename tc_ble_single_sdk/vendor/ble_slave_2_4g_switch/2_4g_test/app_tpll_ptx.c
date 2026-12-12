@@ -145,19 +145,18 @@ void tpll_config_init(signed short chnn)
 #elif(MCU_CORE_TYPE == MCU_CORE_827x)
     TPLL_SetOutputPower(RF_POWER_P0p52dBm);
 #endif
-    TPLL_SetAddressWidth(ADDRESS_WIDTH_5BYTES);
+    TPLL_SetAddressWidth(ADDRESS_WIDTH_4BYTES);
     TPLL_ClosePipe(TPLL_PIPE_ALL);
 
 #if PTX_CHANNEL == 0
-    //unsigned char tx_address[3] = {0xe7,0xe7,0xe7};
-    unsigned char tx_address[5] = {0xe7,0xe7,0xe7,0xe7,0xe7}; //{0xaa,0xbb,0xcc,0xdd,0xee};
+    unsigned char tx_address[4] = {0x53, 0x78, 0x56, 0x52};; //{0xaa,0xbb,0xcc,0xdd,0xee};
     TPLL_SetAddress(TPLL_PIPE0, tx_address);
     TPLL_OpenPipe(TPLL_PIPE0);
     TPLL_SetTXPipe(TPLL_PIPE0);
 #endif
 
 #if PTX_CHANNEL == 1
-    unsigned char tx_address1[5] = {0x55, 0x44, 0x33, 0x22, 0x11};
+    unsigned char tx_address1[4] = {0x53, 0x78, 0x56, 0x11};;
 //    unsigned char tx_address1[5] = {0xe7, 0xe7, 0xe7, 0xe7, 0xe7};
     TPLL_SetAddress(TPLL_PIPE1, tx_address1);
     TPLL_OpenPipe(TPLL_PIPE1);
@@ -165,7 +164,7 @@ void tpll_config_init(signed short chnn)
 #endif
 
 #if PTX_CHANNEL == 2
-    unsigned char tx_address2[5] = {0x55, 0x44, 0x33, 0x22, 0x11};
+    unsigned char tx_address2[4] = {0x53, 0x78, 0x56, 0x22};
     TPLL_SetAddress(TPLL_PIPE1, tx_address2);
     tx_address2[0] = 0x22;
     TPLL_SetAddress(TPLL_PIPE2, &tx_address2[0]);
@@ -174,7 +173,7 @@ void tpll_config_init(signed short chnn)
 #endif
 
 #if PTX_CHANNEL == 3
-    unsigned char tx_address3[5] = {0x55, 0x44, 0x33, 0x22, 0x11};
+    unsigned char tx_address3[4] = {0x53, 0x78, 0x56, 0x33};
     TPLL_SetAddress(TPLL_PIPE1, tx_address3);
     tx_address3[0] = 0x33;
     TPLL_SetAddress(TPLL_PIPE3, &tx_address3[0]);

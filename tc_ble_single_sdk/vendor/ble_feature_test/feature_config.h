@@ -79,6 +79,8 @@
 #define TEST_USER_BLT_SOFT_UART							130 //software UART, TC321X don't support
 #define TEST_L2CAP_COC								    140 //L2CAP COC
 #define TEST_USB_CDC									150 //USB CDC, TC321X don't support
+#define TEST_THROUGHPUT_SLAVE							160 //Slave throughput rate test
+#define TEST_THROUGHPUT_MASTER							170 //Master throughput rate test
 
 #define TEST_FEATURE_BACKUP								200
 

@@ -27,6 +27,41 @@
 #include "app.h"
 #include "./2_4g_test/2p4g_common.h"
 
+#if (RF_DEBUG_IO_ENABLE)
+/**
+ * @brief       this function is only for internal rf test.
+ *              TX EN: tx enable.
+ *              TX ON: on tx data.
+ *              RX EN: rx enable.
+ *              TX DATA: high level indicate 1,low level indicate 0,the interval is daterate.
+ *              RX_DATA: high level indicate 1,low level indicate 0,the interval is RX DATA CLK.
+ *              RX DATA CLK: interval for rx date.
+ *              CLK DIG: indicate system clock.
+ *              RX ACCESS DET: accesscode begin to detect(rx timstamp).
+ * @param[in]   none
+ * @return      none
+ */
+void debug_config(void)
+{
+#if(MCU_CORE_TYPE == MCU_CORE_TC321X)
+    gpio_set_func(GPIO_PA0, DBG0_IO);  //TX EN
+    gpio_set_func(GPIO_PA4, DBG0_IO);  //TX ON
+    gpio_set_func(GPIO_PA5, DBG0_IO);  //RX EN
+//    gpio_set_func(GPIO_PA6, DBG0_IO);  //RX DATA
+    gpio_set_func(GPIO_PA7, DBG0_IO);  //RX ACCESS DET
+//    gpio_set_func(GPIO_PB0, DBG0_IO);  //RX DATA CLK
+//    gpio_set_func(GPIO_PB2, DBG0_IO);  //TX DATA
+//    gpio_set_func(GPIO_PB4, DBG0_IO);  //CLK DIG
+
+    write_reg8(0x574, read_reg8(0x574)|BIT(3)|BIT(4)|BIT(5));
+
+#elif(MCU_CORE_TYPE == MCU_CORE_825x || MCU_CORE_TYPE == MCU_CORE_827x)
+    WRITE_REG8(0x5a8, 0xff);//tx_en: PA0 TX_ON:PA1 RX_EN:PA2
+    WRITE_REG8(0x586, 0x00);
+    WRITE_REG8(0x5b6, READ_REG8(0x5b6) | (1 << 1));
+#endif
+}
+#endif
 
 /**
  * @brief   IRQ handler
@@ -64,7 +99,7 @@ _attribute_ram_code_ int main (void)    //must run in ramcode
 	#if(MCU_CORE_TYPE == MCU_CORE_825x)
 		cpu_wakeup_init();
 	#else
-		cpu_wakeup_init(LDO_MODE,INTERNAL_CAP_XTAL24M);
+		cpu_wakeup_init(DCDC_LDO_MODE,INTERNAL_CAP_XTAL24M);
 	#endif
 
 	#if(MCU_CORE_TYPE == MCU_CORE_TC321X)
@@ -77,7 +112,9 @@ _attribute_ram_code_ int main (void)    //must run in ramcode
 	int deepRetWakeUp = pm_is_MCU_deepRetentionWakeup();  //MCU deep retention wakeUp
 
 	gpio_init(!deepRetWakeUp);  //analog resistance will keep available in deepSleep mode, so no need initialize again
-
+#if (RF_DEBUG_IO_ENABLE)
+    debug_config();
+#endif
 	clock_init(SYS_CLK_TYPE);
 
 	#if (MODULE_WATCHDOG_ENABLE)

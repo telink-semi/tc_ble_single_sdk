@@ -35,13 +35,16 @@
 	P25D40SU/P25D40TU		0x136085	PY
 	P25Q80U					0x146085	PY
 	P25Q16SU				0x156085	PY
+	TH25D40UC				0x1371cd	TH
 	TH25Q80U				0x1471cd	TH
+	GT25Q40D                0x1340c4    GT
  */
 #define FLASH_P25D40SU_SUPPORT_EN					1
 #define FLASH_P25Q80SU_SUPPORT_EN					1
 #define FLASH_P25Q16SU_SUPPORT_EN					1
+#define FLASH_TH25D40UC_SUPPORT_EN					1
 #define FLASH_TH25Q80U_SUPPORT_EN					1
-
+#define FLASH_GT25Q40D_SUPPORT_EN                   1
 
 /**
  * @brief	this MCU do not support multiple priority interrupt, do not change this macro !!!
@@ -68,5 +71,9 @@
 #define ZBIT_FLASH_ON_SINGLE_PRIORITY_IRQ_IC_WORKAROUND_EN		((!MCU_SUPPORT_MULTI_PRIORITY_IRQ) && (FLASH_ZB25WD40B_SUPPORT_EN || FLASH_ZB25WD80B_SUPPORT_EN))
 
 
+/**
+ * @brief   Public Device Address MAC prefix for this chip.
+ */
+#define BT_ADDR_PREFIX                                          0x94EA36
 
 #endif

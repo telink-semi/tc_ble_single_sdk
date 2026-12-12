@@ -49,9 +49,9 @@ _attribute_data_retention_	u8 		ota_is_working = 0;
 
 
 _attribute_data_retention_	int 	ir_not_released;
-_attribute_data_retention_	u8 		user_key_mode;
+_attribute_data_retention_	u8 		user_key_mode=0;
 u8      ir_hw_initialed = 0;   //note: can not be retention variable
-
+u8      led_open = 1;
 
 #if (STUCK_KEY_PROCESS_ENABLE)
 	_attribute_data_retention_	u32 	stuckKey_keyPressTime;
@@ -140,9 +140,9 @@ static const u16 vk_consumer_map[16] = {
 			ir_hw_initialed = 1;
 			rc_ir_init();
 		}
-		#if(MCU_CORE_TYPE==MCU_CORE_TC321X)
-			ir_learn_ana_tx_en();
-		#endif
+        #if(MCU_CORE_TYPE==MCU_CORE_TC321X)
+            ir_learn_ana_tx_en();
+        #endif
 		if(type == TYPE_IR_SEND){
 			ir_nec_send(syscode,~(syscode),ircode);
 
@@ -360,7 +360,7 @@ void key_change_proc(void)
 		#if (REMOTE_IR_LEARN_ENABLE)
 		else if(key0 == IR_POWER)
 		{
-			if(!get_ir_learn_state())
+			if(get_ir_learn_state() == IR_LEARN_SUCCESS)
 			{
 				ir_learn_send_init();
 				ir_learn_copy_result(&ir_learn_result);
@@ -369,13 +369,20 @@ void key_change_proc(void)
 				device_led_setup(led_cfg[LED_SHINE_FAST]);
                 #endif
 			}
-			else
+			else if((get_ir_learn_state()==IR_LEARN_DISABLE) || (get_ir_learn_state()>IR_LEARN_SUCCESS))
 			{
 				ir_learn_start();
                 #if (UI_LED_ENABLE)
 				device_led_setup(led_cfg[LED_AUDIO_ON]);
                 #endif
 			}
+		}
+		else if(key0 == IR_LEARN_RESET){
+		    memset(g_ir_learn_ctrl, 0, sizeof(ir_learn_ctrl_t));
+            #if(UI_LED_ENABLE)
+                led_open = 1;
+                device_led_setup(led_cfg[LED_SHINE_SLOW]);
+            #endif
 		}
 		#endif
 		else if(user_key_mode == KEY_MODE_BLE)
@@ -477,8 +484,8 @@ void proc_keyboard(u8 e, u8 *p, int n)
 {
     (void)e;(void)p;(void)n;
 #if(REMOTE_IR_LEARN_ENABLE)
-	static u8	led_open = 1;
-	if(!get_ir_learn_state() )
+
+	if(get_ir_learn_state() == IR_LEARN_SUCCESS)
 	{
 		if(led_open)
 		{

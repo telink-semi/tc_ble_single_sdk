@@ -29,11 +29,14 @@
 
 #if (FEATURE_TEST_MODE == OTA)
 #define MAC_TX_BUF_LEN                64
-#define MAC_RX_BUF_LEN                64
+#define MAC_RX_BUF_LEN                128
 #define MAC_RX_BUF_NUM                4
 #define MAC_STX_WAIT                  30 //in us
 #define MAC_SRX_WAIT                  5  //in us
-#define MAC_RX_WAIT                   200000 //in us
+
+// max value is 65535(16bit)
+// Actual testing found that, in STX2RX mode, the maximum RX timeout is approximately 4 ms.
+#define MAC_RX_WAIT                   4000 //in us
 
 #define MAC_RX_PACKET_LENGTH_OK(p)    (p[0] == p[12]+13)
 #define MAC_RX_PACKET_CRC_OK(p)       ((p[p[0]+3] & 0x01) == 0x00)
@@ -128,7 +131,7 @@ void MAC_RxIrqHandler(void)
     /* clear the interrupt flag */
     reg_rf_irq_status = FLD_RF_IRQ_RX;
 
-    if (!MAC_RX_PACKET_CRC_OK(RxPacket)) {
+    if (!gen_fsk_is_rx_crc_ok_register()) {
         if (mac_Info.RxCb) {
             mac_Info.RxCb(NULL);
         }

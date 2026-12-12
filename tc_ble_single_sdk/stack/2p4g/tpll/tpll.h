@@ -514,7 +514,7 @@ extern unsigned char TPLL_Preamble_Read(void);
  * @return     none.
  */
 extern void TPLL_Preamble_Detect_Disable(void);
-#if(1)
+#if((MCU_CORE_TYPE != MCU_CORE_825x) && (MCU_CORE_TYPE != MCU_CORE_TC321X))
 /**
  *  @brief      this function serve to reset buffer.
  *  @param[in]  none.

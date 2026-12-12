@@ -308,7 +308,8 @@ void user_master_host_pairing_management_init(void)
 	/* when custom pair enable, ACL Central SMP not disable, so using flash address for SMP storage is OK */
 	if(0){
 	}
-#if (FLASH_ZB25WD40B_SUPPORT_EN || FLASH_GD25LD40C_SUPPORT_EN || FLASH_GD25LD40E_SUPPORT_EN || FLASH_P25D40SU_SUPPORT_EN || FLASH_ZB25WD40C_SUPPORT_EN)	//512K
+#if (FLASH_ZB25WD40B_SUPPORT_EN || FLASH_GD25LD40C_SUPPORT_EN || FLASH_GD25LD40E_SUPPORT_EN || FLASH_P25D40SU_SUPPORT_EN || \
+        FLASH_ZB25WD40C_SUPPORT_EN || FLASH_GT25Q40D_SUPPORT_EN || FLASH_TH25D40UC_SUPPORT_EN)	//512K
 	if(blc_flash_capacity == FLASH_SIZE_512K){
 		flash_sector_master_pairing = FLASH_ADR_MASTER_PAIRING_512K;
 	}

@@ -91,8 +91,25 @@ void blc_readFlashSize_autoConfigCustomFlashSector(void)
 {
 	blc_flash_read_mid_get_vendor_set_capacity();
 
-#if (FLASH_ZB25WD40B_SUPPORT_EN || FLASH_GD25LD40C_SUPPORT_EN || FLASH_GD25LD40E_SUPPORT_EN	|| FLASH_P25D40SU_SUPPORT_EN || FLASH_ZB25WD40C_SUPPORT_EN)	//512K
-	if(blc_flash_capacity == FLASH_SIZE_512K){
+#if (FLASH_GD25LD05C_SUPPORT_EN)
+    if(blc_flash_capacity == FLASH_SIZE_64K)
+    {
+        tlkapi_printf(APP_FLASH_INIT_LOG_EN, "[FLASH][INI] 64K Flash, Only for 2.4G\n");
+    }
+#else
+    if (0){}
+#endif
+
+#if (FLASH_GD25LD10C_SUPPORT_EN || FLASH_GD25LD10E_SUPPORT_EN || FLASH_ZB25WD10B_SUPPORT_EN)
+    else if(blc_flash_capacity == FLASH_SIZE_128K)
+    {
+        tlkapi_printf(APP_FLASH_INIT_LOG_EN, "[FLASH][INI] 128K Flash, Only for 2.4G\n");
+    }
+#endif
+
+#if (FLASH_ZB25WD40B_SUPPORT_EN || FLASH_GD25LD40C_SUPPORT_EN || FLASH_GD25LD40E_SUPPORT_EN	|| FLASH_P25D40SU_SUPPORT_EN || \
+        FLASH_ZB25WD40C_SUPPORT_EN || FLASH_GT25Q40D_SUPPORT_EN || FLASH_TH25D40UC_SUPPORT_EN)	//512K
+    else if(blc_flash_capacity == FLASH_SIZE_512K){
 		flash_sector_mac_address = CFG_ADR_MAC_512K_FLASH;
 		flash_sector_calibration = CFG_ADR_CALIBRATION_512K_FLASH;
 		flash_sector_smp_storage = FLASH_ADR_SMP_PAIRING_512K_FLASH;
@@ -110,6 +127,7 @@ void blc_readFlashSize_autoConfigCustomFlashSector(void)
 		tlkapi_printf(APP_FLASH_INIT_LOG_EN, "[FLASH][INI] 1M Flash, MAC on 0x%x\n", flash_sector_mac_address);
 	}
 #endif
+
 #if (FLASH_P25Q16SU_SUPPORT_EN)		//2M
 	else if(blc_flash_capacity == FLASH_SIZE_2M){
 		flash_sector_mac_address = CFG_ADR_MAC_2M_FLASH;
@@ -166,21 +184,10 @@ void blc_initMacAddress(int flash_addr, u8 *mac_public, u8 *mac_random_static)
 		mac_public[0] = value_rand[0];
 		mac_public[1] = value_rand[1];
 		mac_public[2] = value_rand[2];
-
-		#if(MCU_CORE_TYPE == MCU_CORE_825x)
-			mac_public[3] = 0x38;             //company id: 0xA4C138
-			mac_public[4] = 0xC1;
-			mac_public[5] = 0xA4;
-		#elif(MCU_CORE_TYPE == MCU_CORE_827x)
-			mac_public[3] = 0xD1;             //company id: 0xC119D1
-			mac_public[4] = 0x19;
-			mac_public[5] = 0xC4;
-		#elif(MCU_CORE_TYPE == MCU_CORE_TC321X)
-			mac_public[3] = 0x4A;             //company id: 0xD0AB4A
-			mac_public[4] = 0xAB;
-			mac_public[5] = 0xD0;
-		#endif
-
+		
+        mac_public[3] = U32_BYTE0(BT_ADDR_PREFIX);
+        mac_public[4] = U32_BYTE1(BT_ADDR_PREFIX);
+        mac_public[5] = U32_BYTE2(BT_ADDR_PREFIX);
 
 		flash_write_page (flash_addr, 6, mac_public);
 	}
@@ -276,10 +283,6 @@ void blc_app_loadCustomizedParameters_deepRetn(void)
 			#elif(MCU_CORE_TYPE == MCU_CORE_827x)
 				flash_set_vdd_f(blc_nvParam.vddf_calib_value1, blc_nvParam.vddf_calib_value0);
 			#endif
-		}
-	#elif (MCU_CORE_TYPE == MCU_CORE_TC321X)
-		if (g_chip_version == CHIP_VERSION_B0) {
-			flash_calib_voltage(flash_sector_calibration);
 		}
 	#endif
 

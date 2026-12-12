@@ -94,8 +94,8 @@
 #if(__PROJECT_TC321X_FEATURE_TEST__)
 #define UART_NUM							UART0
 #define UART_CONVERT(...)					UART_NUM,__VA_ARGS__
-#define UART_TX_PIN							GPIO_PD0
-#define UART_RX_PIN							GPIO_PD1
+#define UART_TX_PIN							GPIO_PA1
+#define UART_RX_PIN							GPIO_PD3
 #else
 #define UART_NUM
 #define UART_CONVERT(...)					__VA_ARGS__

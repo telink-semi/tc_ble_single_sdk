@@ -25,8 +25,7 @@
 #include "clock.h"
 #include "lib/include/stimer.h"
 #include "lib/include/pm/pm.h"
-#include "tl_common.h"
-
+#include "lib/include/pm/pm_internal.h"
 _attribute_data_retention_ unsigned char tl_24mrc_cal = 0x80;
 
 /**********************************************************************************************************************
@@ -47,6 +46,8 @@ _attribute_data_retention_ unsigned char tl_24mrc_cal = 0x80;
 /**********************************************************************************************************************
  *                                              global variable                                                       *
  *********************************************************************************************************************/
+
+unsigned char g_24m_rc_is_used_bak = MODULE_CPU;
 
 /**********************************************************************************************************************
  *                                              local variable                                                     *

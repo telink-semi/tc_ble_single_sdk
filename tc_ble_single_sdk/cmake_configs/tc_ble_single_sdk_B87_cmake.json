@@ -1,0 +1,1000 @@
+{
+  "name": "tc_ble_single_sdk_B87",
+  "language": "c",
+  "source_link_order": "legacy",
+  "target_output_layout": "legacy",
+  "toolchain_path": "",
+  "toolchainName": "TC32-GCC Toolchain",
+  "targets": [
+    {
+      "name": "827x_2p4g_feature",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/2p4g_feature",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-D__PROJECT_8278_2P4G_FEATURE__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_2p4g",
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/bin_append_crc/bin_append.sh  ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_2p4g_feature_test",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/2p4g_feature_test",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-D__PROJECT_8278_2P4G_FEATURE_TEST__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_2p4g",
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/bin_append_crc/bin_append.sh  ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_2p4g_genfsk_ll",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/2p4g_genfsk_ll",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-D__PROJECT_8278_2P4G_GENFSK_LL__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_2p4g",
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/tl_check_fw/tl_check_fw.sh   ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_2p4g_tpll",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/2p4g_tpll",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-D__PROJECT_8278_2P4G_TPLL__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_2p4g",
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/tl_check_fw/tl_check_fw.sh   ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_2p4g_tpsll",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/2p4g_tpsll",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-D__PROJECT_8278_2P4G_TPSLL__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_2p4g",
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/tl_check_fw/tl_check_fw.sh   ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_ble_remote",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/ble_remote",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-D__PROJECT_8278_BLE_REMOTE__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib",
+        "${CMAKE_CURRENT_SOURCE_DIR}/application/audio"
+      ],
+      "linker_libraries": [
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/tl_check_fw/tl_check_fw.sh   ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_ble_sample",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/ble_sample",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-D__PROJECT_8278_BLE_SAMPLE__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/tl_check_fw/tl_check_fw.sh   ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_ble_slave_2_4g",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/ble_slave_2_4g",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/ble_slave_2_4g/2_4g_test",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/stack/2p4g",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/stack/2p4g/tl_tpll",
+        "-D__PROJECT_8278_BLE_SLAVE_2P4G__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_2p4g",
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/tl_check_fw/tl_check_fw.sh   ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_ble_slave_2_4g_switch",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/ble_slave_2_4g_switch",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/ble_slave_2_4g/2_4g_test",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/stack/2p4g",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/stack/2p4g/tl_tpll",
+        "-D__PROJECT_8278_BLE_SLAVE_2P4G_SWITCH__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_2p4g",
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/tl_check_fw/tl_check_fw.sh   ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_feature_test",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/ble_feature_test",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-D__PROJECT_8278_FEATURE_TEST__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/tl_check_fw/tl_check_fw.sh   ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_hci",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/ble_hci",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-D__PROJECT_8278_HCI__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/tl_check_fw/tl_check_fw.sh   ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_master_kma_dongle",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/ble_master_kma_dongle",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-D__PROJECT_8278_MASTER_KMA_DONGLE__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/tl_check_fw/tl_check_fw.sh   ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    },
+    {
+      "name": "827x_module",
+      "path": "./",
+      "toolchain": "TC32-GCC Toolchain",
+      "toolchainVersionName": "TC32-GCC Toolchain",
+      "directories": [
+        "algorithm",
+        "application",
+        "boot/B87",
+        "common",
+        "config.h",
+        "drivers.h",
+        "drivers/B87",
+        "proj_lib",
+        "stack",
+        "tl_common.h",
+        "vendor/ble_module",
+        "vendor/common"
+      ],
+      "global_options": [],
+      "asm_compile_options": [
+        "-DMCU_STARTUP_8278"
+      ],
+      "cpp_compile_options": [],
+      "c_compile_options": [
+        "-O2",
+        "-fpack-struct",
+        "-fshort-enums",
+        "-finline-small-functions",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../..",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/vendor/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/common",
+        "-I${CMAKE_CURRENT_SOURCE_DIR}/drivers/B87",
+        "-D__PROJECT_8278_MODULE__=1",
+        "-DCHIP_TYPE=CHIP_TYPE_827x",
+        "-std=gnu99",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fshort-wchar",
+        "-fms-extensions"
+      ],
+      "linker_script": "",
+      "linker_options": [
+        "--gc-sections",
+        "-T${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/boot.link"
+      ],
+      "linker_directories": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/proj_lib"
+      ],
+      "linker_libraries": [
+        "lt_827x",
+        "lt_general_stack"
+      ],
+      "cpp_linker_script": "",
+      "cpp_linker_options": [],
+      "cpp_linker_directories": [],
+      "cpp_linker_libraries": [],
+      "pre_build": [],
+      "post_build": [
+        "${CMAKE_CURRENT_SOURCE_DIR}/project/tlsr_tc32/B87/../../../script/tl_check_fw/tl_check_fw.sh   ${TARGET_NAME}   ${PROJECT_NAME}"
+      ],
+      "print_size": [
+        "-t"
+      ],
+      "obj_copy": [],
+      "obj_dump": [
+        "-x",
+        "-l",
+        "-S",
+        "-D"
+      ],
+      "sub_directories": [],
+      "compiler": "gcc"
+    }
+  ],
+  "toolchainVersionName": "TC32-GCC Toolchain"
+}

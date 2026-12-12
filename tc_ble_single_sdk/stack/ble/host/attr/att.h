@@ -272,3 +272,8 @@ ble_sts_t 	bls_att_setDeviceName(u8* pName,u8 len);  //only module/mesh/hci use
  * @return     none.
  */
 void         blc_att_holdAttributeResponsePayloadDuringPairingPhase(u8 hold_enable);
+
+
+typedef void (* att_writeCallback)(void *p);
+void 		att_writeCallbackRegister(void *p);
+

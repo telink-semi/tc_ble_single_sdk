@@ -248,6 +248,11 @@ enum
 	FLD_PWDN_CTRL_SLEEP  = BIT(7),
 };
 
+#define reg_wdt_status			REG_ADDR8(0x72)
+enum
+{
+	FLD_WDT_REBOOT_STATUS = BIT(0),
+};
 
 #define reg_mcu_wakeup_mask		REG_ADDR32(0x78)
 
@@ -713,6 +718,8 @@ enum{
 #define reg_gpio_pa_setting2	REG_ADDR32(0x584)
 #define reg_gpio_pd_setting1	REG_ADDR32(0x598)
 #define reg_gpio_pd_setting2	REG_ADDR32(0x59c)
+#define reg_gpio_pe_setting1	REG_ADDR32(0x5a0)
+#define reg_gpio_pe_setting2	REG_ADDR32(0x5a4)
 
 #define reg_gpio_in(i)				REG_ADDR8(0x580+((i>>8)<<3))
 #define reg_gpio_ie(i)				REG_ADDR8(0x581+((i>>8)<<3))
@@ -1016,8 +1023,8 @@ enum{
 };
 
 enum{  //core_b11<0> <1>  audio dmic_n  rising/falling edge
-	AUDIO_DMIC_DATA_IN_RISING_EDGE 		= 0,
-	AUDIO_DMIC_DATA_IN_FALLING_EDGE 	= 1,
+	AUDIO_DMIC_DATA_IN_RISING_EDGE 		= 1,
+	AUDIO_DMIC_DATA_IN_FALLING_EDGE 	= 0,
 };
 
 enum{  //core_b11<3:2>  audio input select

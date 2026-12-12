@@ -33,26 +33,6 @@
                                                 ((CHIP_VERSION_A1 == chip) ? ((LDO_MODE == power) ? (arr)[1][0][index] : (arr)[1][1][index]) : \
 											                                 ((LDO_MODE == power) ? (arr)[2][0][index] : (arr)[2][1][index])))
 
-#if(0)
-/**
- *  Some notice for timing sequence.
- *  1:The timing sequence can be configured once during initialization.
- *  2:The timing sequence of tx and rx can be configured separately.
- *  3:Call the enable function rf_tx_fast_settle_en or rf_rx_fast_settle_en when using the configured timing sequence.
- *    To close it, call rf_tx_fast_settle_dis or rf_rx_fast_settle_dis.
- *  4:According to the different parameters, a normal calibration should be done regularly, such as parameter notes.
- */
-typedef enum{
-RX_SETTLE_TIME_77US		 = 0, /**<  disable rx_ldo_trim calibration,reduce 8.5us of rx settle time. Do a normal calibration at the beginning.*/
-RX_SETTLE_TIME_44US		 = 1, /**<  disable rx_ldo_trim and rx_dcoc calibration,reduce 48.5us of rx settle time.Receive for a period of time and then do a normal calibration. */
-}rf_rx_fast_settle_time_e;
-
-typedef enum{
-TX_SETTLE_TIME_101US	 	= 0, /**<  disable tx_ldo_trim function,reduce 8.5us of tx settle time. Do a normal calibration at the beginning.*/
-TX_SETTLE_TIME_53US		= 1, /**<  disable tx_ldo_trim function and tx_hpmc,reduce 61.5us of tx settle time.After frequency hopping, a normal calibration must be done.*/
-}rf_tx_fast_settle_time_e;
-#endif
-
 /**
  *  @brief  Define RF mode
  */
@@ -260,11 +240,6 @@ typedef enum {
 	RF_MI_P1p40 = 1400,		/**< MI = 1.4 */
 }RF_MIVauleTypeDef;
 
-typedef struct
-{
-    unsigned short cal_tbl[81];
-} rf_fast_settle_t;
-
 #ifdef		RF_MODE_250K
 #define		RF_FAST_MODE_2M		0
 #define		RF_FAST_MODE_1M		0
@@ -341,8 +316,92 @@ typedef struct
 #define    RF_TPLL_PACKET_TIMESTAMP_GET(p)          (p[p[0]-4] | (p[p[0]-3]<<8) | (p[p[0]-2]<<16) | (p[p[0]-1]<<24))
 #define    RF_SB_PACKET_TIMESTAMP_GET(p)           (p[p[0]-4] | (p[p[0]-3]<<8) | (p[p[0]-2]<<16) | (p[p[0]-1]<<24))
 
+/**
+ *  @brief This define serve to calculate the DMA length of packet.
+ */
+#define rf_tx_packet_dma_len(rf_data_len) rf_data_len
 
+/**********************************************************************************************************************
+ *                                       RF global data type                                                          *
+ *********************************************************************************************************************/
+/**
+ *  @brief  RX fast settle time
+ *  @note
+ *  1. Call rf_fast_settle_config to configure timing during initialization.
+ *  2. Call the enable function rf_rx_fast_settle_en when using the configured timing sequence.
+ *     To close it, call rf_rx_fast_settle_dis.
+ *  3. The deleted hardware calibration values are influenced by environmental temperature and require periodic recalibration.
+ *     Calibration method: Call rf_rx_fast_settle_dis, then for different frequency points:
+ *     stop RF-related states, enable RX, wait for packet reception to end -> rf_rx_fast_settle_update_cal_val.
+ */
+typedef enum
+{
+    RX_SETTLE_TIME_21US = 0,
+    RX_SETTLE_TIME_37US = 1,
+    RX_SETTLE_TIME_77US = 2,
+    RX_FAST_SETTLE_NONE = 3
 
+} rf_rx_fast_settle_time_e;
+
+/**
+ *  @brief  TX fast settle time
+ *  @note
+ *  1. Call rf_fast_settle_config to configure timing during initialization.
+ *  2. Call the enable function rf_tx_fast_settle_en when using the configured timing sequence.
+ *     To close it, call rf_tx_fast_settle_dis.
+ *  3. The deleted hardware calibration values are influenced by environmental temperature and require periodic recalibration.
+ *     Calibration method: Call rf_tx_fast_settle_dis, then for different frequency points:
+ *     stop RF-related states, enable TX, wait for packet transmission to end -> rf_tx_fast_settle_update_cal_val.
+ */
+typedef enum
+{
+
+    TX_SETTLE_TIME_21US = 0,
+    TX_SETTLE_TIME_34US = 1,
+    TX_SETTLE_TIME_87US = 2,
+    TX_FAST_SETTLE_NONE = 3
+
+} rf_tx_fast_settle_time_e;
+
+/**
+ *  @brief  LDO trim calibration value
+ */
+typedef struct
+{
+    unsigned char LDO_CAL_TRIM_SHIFT;
+    unsigned char LDO_RXTXHF_TRIM_SHIFT;
+    unsigned char LDO_RXTXLF_TRIM;
+	unsigned char LDO_RXTXLF_TRIM_FIX;
+    unsigned char LDO_PLL_TRIM_SHIFT;
+    unsigned char LDO_VCO_TRIM;
+} rf_ldo_trim_t;
+
+/**
+ *  @brief  DCOC calibration value
+ */
+typedef struct
+{
+    unsigned char DCOC_IDAC;
+    unsigned char DCOC_QDAC;
+    unsigned char DCOC_IADC_OFFSET;
+    unsigned char DCOC_QADC_OFFSET;
+} rf_dcoc_cal_t;
+
+/**
+ *  @brief  RCCAL calibration value
+ */
+typedef struct
+{
+    unsigned char CBPF_CCODE_L;
+    unsigned char CBPF_CCODE_H;
+} rf_rccal_cal_t;
+
+typedef struct
+{
+    rf_ldo_trim_t  ldo_trim;
+    rf_rccal_cal_t rccal_cal;
+    unsigned char  fcal[81];
+} rf_fast_settle_t;
 
 /*******************************            General APIs            **************************/
 
@@ -774,8 +833,6 @@ extern void rf_start_stx2rx  (void* addr, unsigned int tick);
 *	@param[in]	addr 	Tx packet address in RAM. Should be 4-byte aligned.
 *	@param[in]	tick   Tick value of system timer. It determines when to
 *								start SrxToTx mode.
-*	@param[in]	timeout_us  Unit is us. It indicates timeout duration in Rx status.
-*								Max value: 0xffffff (16777215)
 *
 *	@return	 	none
 */
@@ -1264,73 +1321,6 @@ void rf_ldot_ldo_rxtxlf_bypass_dis(void);
  	 write_reg16(0xf06, (read_reg8(0xf06)& 0xf000) | ((rx_wait_us - 1) & 0x0fff));
  }
 
-#if(0)
-/**
-  *	@brief	  	this function serve to adjust rx settle timing sequence.
-  *	@param[in]	rx_settle_us  	After adjusting the timing sequence, the time required for rx to settle.
-  *	@return	 	none
-  *	@note		RX_SETTLE_TIME_77US :Do a normal calibration at the beginning.
-  *				RX_SETTLE_TIME_44US :Receive for a period of time and then do a normal calibration.
-  *				Attention:
-  *				The fast settle initialization configuration of the B80B chip has been set to RX_SETTLE_TIME_44US mode by default,
-  *				When using fast settle and the rx settle time is set to RX_SETTLE_TIME_44US, there is no need to call this interface.
- */
- void rf_rx_fast_settle_init(rf_rx_fast_settle_time_e rx_settle_us);
-
- /**
-  *	@brief	  	this function serve to adjust tx settle timing sequence.
-  *	@param[in]	tx_settle_us  	After adjusting the timing sequence, the time required for tx to settle.
-  *	@return	 	none
-  *	@note		TX_SETTLE_TIME_101US : After frequency hopping, a normal calibration must be done.
-  *				TX_SETTLE_TIME_53US  : Do a normal calibration at the beginning.
-  *				Attention:
-  *				The fast settle initialization configuration of the B80B chip has been set to TX_SETTLE_TIME_53US mode by default,
-  *				When using fast settle and the tx settle time is set to TX_SETTLE_TIME_53US, there is no need to call this interface.
- */
- void rf_tx_fast_settle_init(rf_tx_fast_settle_time_e tx_settle_us);
-
- /**
-  *	@brief	  	this function serve to enable the tx timing sequence adjusted.
-  *	@param[in]	none
-  *	@return	 	none
- */
- static inline void rf_tx_fast_settle_en(void)
- {
- 	write_reg8(0x1229,read_reg8(0x1229)|0x02);
- }
-
- /**
-  *	@brief	  	this function serve to disable the tx timing sequence adjusted.
-  *	@param[in]	none
-  *	@return	 	none
- */
- static inline void rf_tx_fast_settle_dis(void)
- {
- 	write_reg8(0x1229,read_reg8(0x1229)&0xfd);
- }
-
- /**
-  *	@brief	  	this function serve to enable the rx timing sequence adjusted.
-  *	@param[in]	none
-  *	@return	 	none
- */
- static inline void rf_rx_fast_settle_en(void)
- {
- 	write_reg8(0x1229,read_reg8(0x1229)|0x01);
- }
-
- /**
-  *	@brief	  	this function serve to disable the rx timing sequence adjusted.
-  *	@param[in]	none
-  *	@return	 	none
- */
- static inline void rf_rx_fast_settle_dis(void)
- {
- 	write_reg8(0x1229,read_reg8(0x1229)&0xfe);
- }
-#endif
-
-
  /**
   * @brief	This function serve to set the ptx pid init value.
   * @param[in]	tx_pid -Initial value of pid for PTX. (PID range:0~3)
@@ -1457,5 +1447,21 @@ static inline unsigned char rf_get_pipe_pid(unsigned char pipe_id)
 {
 	return((unsigned char)(read_reg16(0xf22)>>(pipe_id*2))&0x03);
 }
+
+/**
+ *  @brief      This function serve to disable the timing sequence adjusted.
+ *  @param[in]  none
+ *  @return     none
+ *  @note       After disabled, the minimum TX settle time is 113us, and the minimum RX settle time is 93us.
+*/
+void rf_fast_settle_dis(void);
+
+/**
+ *  @brief      This function serve to enable the timing sequence adjusted.
+ *  @param[in]  none
+ *  @return     none
+ *  @note       After enabled, the minimum TX settle time is 21us, and the minimum RX settle time is 21us.
+*/
+void rf_fast_settle_en(void);
 
 #endif

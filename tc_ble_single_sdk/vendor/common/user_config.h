@@ -36,8 +36,6 @@
 	#include "vendor/ble_feature_test/app_config.h"
 #elif(__PROJECT_8258_MASTER_KMA_DONGLE__ || __PROJECT_8278_MASTER_KMA_DONGLE__ )
 	#include "vendor/ble_master_kma_dongle/app_config.h"
-#elif(__PROJECT_8258_INTERNAL_TEST__ ||  __PROJECT_8278_INTERNAL_TEST__)
-	#include "vendor/internal_test/app_config.h"
 #elif (__PROJECT_TC321X_2P4G_GENFSK_LL__ || __PROJECT_8258_2P4G_GENFSK_LL__ || __PROJECT_8278_2P4G_GENFSK_LL__)
     #include "vendor/2p4g_genfsk_ll/app_config.h"
 #elif (__PROJECT_TC321X_2P4G_TPLL__ || __PROJECT_8258_2P4G_TPLL__ || __PROJECT_8278_2P4G_TPLL__)
