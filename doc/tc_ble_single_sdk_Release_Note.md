@@ -1,7 +1,7 @@
 # V3.4.3.1 (PR)
 
 ### Version
-* SDK version: tc_ble_single_sdk V3.4.3.1
+* SDK version: tc_ble_single_sdk V3.4.3.1 (this version is not compatible with subsequent TC321x chip versions, therefore this version must not be used)
 * Chip Version
   - B85: TLSR825X
   - B87: TLSR827X
@@ -146,7 +146,7 @@
 
 ### Version
 
-* SDK 版本: tc_ble_single_sdk V3.4.3.1
+* SDK 版本: tc_ble_single_sdk V3.4.3.1（当前版本未对TC321x后续的芯片版本做兼容，因此不可使用当前版本）
 * Chip 版本
   - B85: TLSR825X
   - B87: TLSR827X
