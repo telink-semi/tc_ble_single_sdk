@@ -1,3 +1,176 @@
+# V3.4.3.2 (PR)
+
+### Version
+* SDK version: tc_ble_single_sdk V3.4.3.2
+* Chip Version
+  - B85: TLSR825X
+  - B87: TLSR827X
+  - TC321X (A0/A1/B0)
+* Hardware Version
+  - B85: C1T139A30_V1_2, C1T139A5_V1_4, C1T139A3_V2_0
+  - B87: C1T197A30_V1_1, C1T197A5_V1_1, C1T201A3_V1_0
+  - TC321X: C1T357A20_V1_1, C1T362A5_V1_0, C1T357A20_V2_1
+* Platform Version
+  - tc_platform_sdk V3.6.1
+* Toolchain Version
+  - TC32 ELF GCC4.3
+* IDE
+  - [Telink IoT Studio](https://www.telink-semi.com/development-tools)
+  - [Telink VS Code Extension](https://marketplace.visualstudio.com/items?itemName=Telink.tlk)
+
+### Note
+- N/A
+
+### Features
+- N/A
+
+### Bug Fixes
+- N/A
+
+### Refactoring
+- N/A
+
+### BREAKING CHANGES
+- (TC321X): Adjustment to the default branch of the chip version compatibility check: when no known version is matched, the default path is changed from the legacy configuration to the latest known version configuration, allowing subsequent new chip versions to automatically inherit this default path.
+
+### Optimization
+- N/A
+
+### Known issues
+- N/A
+
+### CodeSize
+
+* **B85**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 54.9                   | 18.6               | 14.9                                   |
+| ble_remote                          | 66.7                   | 21.6               | 16.1                                   |
+| ble_module                          | 63.6                   | 20.9               | 17.1                                   |
+| master_kma_dongle                   | 44.9                   | 20.6               | 11.8                                   |
+| genfsk_ll(stx2rx)                   | 18.2                   | 10.1               | 6.9                                    |
+| tpll(ptx)                           | 19.1                   | 12.5               | 7.3                                    |
+| tpsll(stx2rx)                       | 16.3                   | 10.3               | 6.6                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 54.7                   | 20.1               | 15.7                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 59.7                   | 20.0               | 16.2                                   |
+| hci                                 | 44.8                   | 16.3               | 12.0                                   |
+
+* **B87**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 56.7                   | 20.2               | 16.5                                   |
+| ble_remote                          | 67.8                   | 23.1               | 17.7                                   |
+| ble_module                          | 65.5                   | 22.4               | 18.7                                   |
+| master_kma_dongle                   | 46.4                   | 22.2               | 13.5                                   |
+| genfsk_ll(stx2rx)                   | 20.6                   | 11.7               | 8.3                                    |
+| tpll(ptx)                           | 21.9                   | 14.3               | 9.0                                    |
+| tpsll(stx2rx)                       | 18.7                   | 11.8               | 8.0                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 57.1                   | 21.8               | 17.3                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 62.2                   | 21.5               | 17.7                                   |
+| hci                                 | 46.6                   | 18.1               | 13.7                                   |
+
+* **TC321X**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 65.9                   | 21.1               | 17.3                                   |
+| ble_remote                          | 77.3                   | 24.0               | 18.3                                   |
+| ble_module                          | 75.1                   | 23.0               | 19.2                                   |
+| genfsk_ll(stx2rx)                   | 29.1                   | 12.6               | 9.3                                    |
+| tpll(ptx)                           | 31.0                   | 14.9               | 9.5                                    |
+| tpsll(stx2rx)                       | 27.2                   | 12.8               | 9.0                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 67.1                   | 22.8               | 18.3                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 71.8                   | 22.5               | 18.7                                   |
+| hci                                 | 55.3                   | 18.9               | 14.5                                   |
+
+### Version
+
+* SDK 版本: tc_ble_single_sdk V3.4.3.2
+* Chip 版本
+  - B85: TLSR825X
+  - B87: TLSR827X
+  - TC321X (A0/A1/B0)
+* Hardware 版本
+  - B85: C1T139A30_V1_2, C1T139A5_V1_4, C1T139A3_V2_0
+  - B87: C1T197A30_V1_1, C1T197A5_V1_1, C1T201A3_V1_0
+  - TC321X: C1T357A20_V1_1, C1T362A5_V1_0, C1T357A20_V2_1
+* Platform 版本
+  - tc_platform_sdk V3.6.1
+* Toolchain 版本
+  - TC32 ELF GCC4.3
+* IDE
+  - [Telink IoT Studio](https://www.telink-semi.com/development-tools)
+  - [Telink VS Code Extension](https://marketplace.visualstudio.com/items?itemName=Telink.tlk)
+
+### Note
+- N/A
+
+### Features
+- 
+
+### Bug Fixes
+- N/A
+
+### Refactoring
+- N/A
+
+### BREAKING CHANGES
+  - (TC321X): 芯片版本兼容判断默认分支调整，未命中已知版本时，默认路径由旧版本配置改为最新已知版本配置，后续新增芯片版本自动继承该默认路径。
+
+### Optimization
+- N/A
+
+### Known issues
+- N/A
+
+### CodeSize
+
+* **B85**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 54.9                   | 18.6               | 14.9                                   |
+| ble_remote                          | 66.7                   | 21.6               | 16.1                                   |
+| ble_module                          | 63.6                   | 20.9               | 17.1                                   |
+| master_kma_dongle                   | 44.9                   | 20.6               | 11.8                                   |
+| genfsk_ll(stx2rx)                   | 18.2                   | 10.1               | 6.9                                    |
+| tpll(ptx)                           | 19.1                   | 12.5               | 7.3                                    |
+| tpsll(stx2rx)                       | 16.3                   | 10.3               | 6.6                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 54.7                   | 20.1               | 15.7                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 59.7                   | 20.0               | 16.2                                   |
+| hci                                 | 44.8                   | 16.3               | 12.0                                   |
+
+* **B87**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 56.7                   | 20.2               | 16.5                                   |
+| ble_remote                          | 67.8                   | 23.1               | 17.7                                   |
+| ble_module                          | 65.5                   | 22.4               | 18.7                                   |
+| master_kma_dongle                   | 46.4                   | 22.2               | 13.5                                   |
+| genfsk_ll(stx2rx)                   | 20.6                   | 11.7               | 8.3                                    |
+| tpll(ptx)                           | 21.9                   | 14.3               | 9.0                                    |
+| tpsll(stx2rx)                       | 18.7                   | 11.8               | 8.0                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 57.1                   | 21.8               | 17.3                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 62.2                   | 21.5               | 17.7                                   |
+| hci                                 | 46.6                   | 18.1               | 13.7                                   |
+
+* **TC321X**
+
+| reference design                    | Firmware size (kBytes) | SRAM size (kBytes) | deepsleep retention SRAM size (kBytes) |
+| ----------------------------------- | :--------------------: | :----------------: | :------------------------------------: |
+| ble_sample                          | 65.9                   | 21.1               | 17.3                                   |
+| ble_remote                          | 77.3                   | 24.0               | 18.3                                   |
+| ble_module                          | 75.1                   | 23.0               | 19.2                                   |
+| genfsk_ll(stx2rx)                   | 29.1                   | 12.6               | 9.3                                    |
+| tpll(ptx)                           | 31.0                   | 14.9               | 9.5                                    |
+| tpsll(stx2rx)                       | 27.2                   | 12.8               | 9.0                                    |
+| ble_slave_2_4g(tpsll_stx2rx)        | 67.1                   | 22.8               | 18.3                                   |
+| ble_slave_2_4g_switch(tpsll_stx2rx) | 71.8                   | 22.5               | 18.7                                   |
+| hci                                 | 55.3                   | 18.9               | 14.5                                   |
+
 # V3.4.3.1 (PR)
 
 ### Version

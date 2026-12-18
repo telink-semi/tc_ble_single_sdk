@@ -245,7 +245,7 @@ void blc_app_loadCustomizedParameters_normal(void)
 			#endif
 		}
 	#elif (MCU_CORE_TYPE == MCU_CORE_TC321X)
-		if (g_chip_version == CHIP_VERSION_B0) {
+		if ((CHIP_VERSION_A0 != g_chip_version) && (CHIP_VERSION_A1 != g_chip_version)) {
 			flash_calib_voltage(flash_sector_calibration);
 		}
 	#endif
